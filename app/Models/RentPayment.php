@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class RentPayment extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use LogsActivity, Labels;
 
     protected $fillable = ['rental_id', 'month', 'amount', 'paid_at', 'method', 'note', 'created_by'];
@@ -17,7 +17,7 @@ class RentPayment extends Model
 
     public function rental() { return $this->belongsTo(Rental::class)->withTrashed(); }
 
-    public function logLabel(): string { return '#' . $this->id . ' ' . $this->month . ' ' . money($this->amount); }
+    public function logLabel(): string { return $this->unique_id . ' ' . $this->month . ' ' . money($this->amount); }
 
     public function methodLabel(): string { return self::optionLabel('payment_methods', $this->method); }
 }

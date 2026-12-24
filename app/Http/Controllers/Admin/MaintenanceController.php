@@ -23,7 +23,7 @@ class MaintenanceController extends Controller
         return view('admin.maintenance.index', [
             'records' => $query->paginate($this->perPage())->withQueryString(),
             'total' => $total,
-            'editing' => $request->edit ? MaintenanceRecord::with('property')->find($request->edit) : null,
+            'editing' => $request->edit ? MaintenanceRecord::with('property')->where('unique_id', (string) $request->edit)->first() : null,
         ]);
     }
 
@@ -38,7 +38,7 @@ class MaintenanceController extends Controller
 
     public function edit(MaintenanceRecord $maintenance)
     {
-        return redirect()->route('admin.maintenance.index', ['edit' => $maintenance->id]);
+        return redirect()->route('admin.maintenance.index', ['edit' => $maintenance->unique_id]);
     }
 
     public function update(Request $request, MaintenanceRecord $maintenance)

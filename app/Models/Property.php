@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Property extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use SoftDeletes, HasCode, LogsActivity, Labels, VisibleToUser;
 
     protected static string $codePrefix = 'PRP';
@@ -39,6 +39,7 @@ class Property extends Model
     public function siteVisits() { return $this->hasMany(SiteVisit::class); }
     public function bookings() { return $this->hasMany(Booking::class); }
     public function rentals() { return $this->hasMany(Rental::class); }
+    public function buildings() { return $this->hasMany(Building::class); }
     public function activeRental() { return $this->hasOne(Rental::class)->where('status', 'active')->latestOfMany(); }
     public function maintenance() { return $this->hasMany(MaintenanceRecord::class); }
     public function commissions() { return $this->hasMany(Commission::class); }

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class FollowUp extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use SoftDeletes, LogsActivity, Labels, VisibleToUser;
 
     protected $fillable = [
@@ -27,7 +27,7 @@ class FollowUp extends Model
     public function assignee() { return $this->belongsTo(User::class, 'assigned_to')->withTrashed(); }
     public function completer() { return $this->belongsTo(User::class, 'completed_by')->withTrashed(); }
 
-    public function logLabel(): string { return '#' . $this->id . ' ' . optional($this->client)->name; }
+    public function logLabel(): string { return $this->unique_id . ' ' . optional($this->client)->name; }
 
     public function scopePending($q) { return $q->where('status', 'pending'); }
     public function scopeToday($q) { return $q->pending()->whereDate('follow_up_at', today()); }

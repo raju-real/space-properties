@@ -22,7 +22,7 @@ class LookupOptionController extends Controller
 
         return view('admin.settings.options', [
             'lists' => $lists, 'list' => $list, 'options' => $options, 'counts' => $counts,
-            'editing' => $request->edit ? LookupOption::where('list', $list)->find($request->edit) : null,
+            'editing' => $request->edit ? LookupOption::where('list', $list)->where('unique_id', (string) $request->edit)->first() : null,
         ]);
     }
 
@@ -96,7 +96,7 @@ class LookupOptionController extends Controller
     {
         $label = app()->getLocale() === 'bn' && $o->label_bn ? $o->label_bn : __($o->label_en);
 
-        return ['id' => $o->id, 'list' => $o->list, 'key' => $o->key, 'label' => $label, 'icon' => $o->icon, 'is_active' => $o->is_active,
+        return ['id' => $o->unique_id, 'list' => $o->list, 'key' => $o->key, 'label' => $label, 'icon' => $o->icon, 'is_active' => $o->is_active,
             'message' => $o->is_active ? __('Option activated.') : __('Option deactivated. It is hidden from new entries; old records keep their value.')];
     }
 

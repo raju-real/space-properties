@@ -29,7 +29,7 @@ class WebsiteOrderController extends Controller
 
         $query = Property::published()->with('coverPhoto')->withCount(['photos', 'videos']);
         $list === 'featured' ? $query->where('is_featured', true)->featuredOrder() : $query->websiteOrder();
-        $properties = $query->get(['id', 'code', 'title', 'type', 'purpose', 'status', 'location', 'city', 'price', 'is_featured', 'website_sort', 'featured_sort', 'created_at']);
+        $properties = $query->get(['id', 'unique_id', 'code', 'title', 'type', 'purpose', 'status', 'location', 'city', 'price', 'is_featured', 'website_sort', 'featured_sort', 'created_at']);
 
         return view('admin.properties.website-order', [
             'list' => $list,
@@ -48,8 +48,10 @@ class WebsiteOrderController extends Controller
     {
         $this->authorizeOrder();
         $list = $this->list($request);
-        $ids = $request->validate(['ids' => 'required|array|max:5000', 'ids.*' => 'integer'])['ids'];
-        $ids = array_values(array_unique(array_map('intval', $ids)));
+        // ids = unique_ids in the new order -> numeric ids in the same order
+        $uids = array_values(array_unique($request->validate(['ids' => 'required|array|max:5000', 'ids.*' => ['string', 'regex:/^[a-z]{10}$/']])['ids']));
+        $map = Property::whereIn('unique_id', $uids)->pluck('id', 'unique_id');
+        $ids = array_values(array_filter(array_map(fn ($u) => $map[$u] ?? null, $uids)));
 
         $allowed = Property::published()->whereIn('id', $ids)->when($list === 'featured', fn ($q) => $q->where('is_featured', true))->pluck('id')->all();
         $ids = array_values(array_intersect($ids, $allowed)); // ignore anything unpublished / unfeatured meanwhile

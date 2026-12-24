@@ -22,6 +22,10 @@ class RecycleBinController extends Controller
         'expenses' => [\App\Models\Expense::class, 'Expenses'],
         'rentals' => [\App\Models\Rental::class, 'Rentals'],
         'maintenance' => [\App\Models\MaintenanceRecord::class, 'Maintenance'],
+        'buildings' => [\App\Models\Building::class, 'Buildings'],
+        'building_units' => [\App\Models\BuildingUnit::class, 'Building Units'],
+        'tenants' => [\App\Models\Tenant::class, 'Tenants'],
+        'leases' => [\App\Models\Lease::class, 'Rent Agreements'],
         'staff' => [\App\Models\User::class, 'Staff'],
     ];
 
@@ -36,9 +40,20 @@ class RecycleBinController extends Controller
         return view('admin.recycle.index', compact('type', 'items', 'counts'));
     }
 
-    public function restore(string $type, int $id)
+    public function restore(string $type, string $id)
     {
         $model = $this->find($type, $id);
+        if ($type === 'leases' && $model->status === 'active') {
+            // a running agreement takes its unit back, unless someone else rents it now
+            $taken = \App\Models\Lease::where('unit_id', $model->unit_id)->where('status', 'active')->exists();
+            if ($taken || ! $model->unit) {
+                return back()->with('error', __('This unit has another running agreement now, so this agreement cannot be restored.'));
+            }
+            $model->restore();
+            $model->unit->update(['status' => 'occupied']);
+
+            return back()->with('success', __('Record restored successfully.') . ' ' . __('Create its monthly bills again from Monthly Collection.'));
+        }
         $model->restore();
         if ($type === 'staff') {
             $model->update(['is_active' => true]);
@@ -48,7 +63,7 @@ class RecycleBinController extends Controller
     }
 
     /** Permanent delete: Super Admin only */
-    public function destroy(Request $request, string $type, int $id)
+    public function destroy(Request $request, string $type, string $id)
     {
         abort_unless($request->user()->isSuperAdmin(), 403, __('Only the Super Admin can permanently delete records.'));
         $this->find($type, $id)->forceDelete();
@@ -56,10 +71,11 @@ class RecycleBinController extends Controller
         return back()->with('success', __('Record permanently deleted.'));
     }
 
-    private function find(string $type, int $id)
+    /** $id is the record's unique_id */
+    private function find(string $type, string $id)
     {
-        abort_unless(array_key_exists($type, self::TYPES), 404);
+        abort_unless(array_key_exists($type, self::TYPES) && \App\Support\UniqueId::valid($id), 404);
 
-        return self::TYPES[$type][0]::onlyTrashed()->findOrFail($id);
+        return self::TYPES[$type][0]::onlyTrashed()->where('unique_id', $id)->firstOrFail();
     }
 }

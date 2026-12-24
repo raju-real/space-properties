@@ -52,7 +52,7 @@
                     <td data-label="{{ __('Entered by') }}" class="small">{{ optional($x->creator)->name }}</td>
                     <td data-label="{{ __('Amount') }}" class="text-end fw-600 text-nowrap">{{ money($x->amount) }}</td>
                     <td class="td-actions text-end text-nowrap">
-                        <a href="{{ route('admin.expenses.index', ['edit' => $x->id]) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ route('admin.expenses.index', ['edit' => $x->unique_id]) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.expenses.destroy', $x)])
                     </td>
                 </tr>

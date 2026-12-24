@@ -13,7 +13,7 @@
 <form method="POST" action="{{ $editing ? route('admin.leads.update', $lead) : route('admin.leads.store') }}">
     @csrf
     @if($editing) @method('PUT') @endif
-    <input type="hidden" name="requirement_id" value="{{ old('requirement_id', $lead->requirement_id) }}">
+    <input type="hidden" name="requirement_id" value="{{ old('requirement_id', uid_of(\App\Models\Requirement::class, $lead->requirement_id)) }}">
     <div class="card" style="max-width:1000px">
         <div class="card-body">
             <div class="row g-3">

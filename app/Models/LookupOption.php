@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 /** One value of an admin-editable dropdown list (see config crm.dynamic_lists) */
 class LookupOption extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use LogsActivity;
 
     private const CACHE = 'crm_lookup_options';
@@ -51,8 +51,11 @@ class LookupOption extends Model
     public function usageCount(): int
     {
         $total = 0;
-        foreach (config("crm.dynamic_lists.{$this->list}.used_in", []) as [$table, $column]) {
-            $total += DB::table($table)->where($column, $this->key)->count();
+        foreach (config("crm.dynamic_lists.{$this->list}.used_in", []) as $use) {
+            [$table, $column] = $use;
+            $total += ($use[2] ?? null) === 'json'
+                ? DB::table($table)->whereNotNull(DB::raw("JSON_EXTRACT(`$column`, " . DB::getPdo()->quote('$."' . $this->key . '"') . ')'))->count()
+                : DB::table($table)->where($column, $this->key)->count();
         }
 
         return $total;

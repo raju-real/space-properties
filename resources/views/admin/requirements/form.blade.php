@@ -62,7 +62,7 @@
                         @include('partials.field', ['name' => 'budget_max', 'label' => __('Budget up to'), 'type' => 'money', 'value' => $requirement->budget_max, 'col' => 'col-6 col-md-3'])
                         @include('partials.field', ['name' => 'size_min', 'label' => __('Size from'), 'type' => 'number', 'value' => $requirement->size_min, 'col' => 'col-4 col-md-2'])
                         @include('partials.field', ['name' => 'size_max', 'label' => __('Size up to'), 'type' => 'number', 'value' => $requirement->size_max, 'col' => 'col-4 col-md-2'])
-                        @include('partials.field', ['name' => 'size_unit', 'label' => __('Unit'), 'type' => 'select', 'options' => opts('size_units'), 'value' => $requirement->size_unit, 'col' => 'col-4 col-md-2', 'empty' => false])
+                        @include('partials.field', ['name' => 'size_unit', 'label' => __('Size unit'), 'type' => 'select', 'options' => opts('size_units'), 'value' => $requirement->size_unit, 'col' => 'col-4 col-md-2', 'empty' => false])
                         @include('partials.field', ['name' => 'bedrooms', 'label' => __('Min. Bedrooms'), 'type' => 'number', 'value' => $requirement->bedrooms, 'col' => 'col-6 col-md-3'])
                     </div>
                 </div>

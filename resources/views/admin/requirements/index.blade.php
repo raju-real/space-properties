@@ -11,7 +11,7 @@
 </div>
 
 <div class="status-tabs">
-    @php $q = request()->except(['status', 'page']); @endphp
+    @php $q = uid_except(['status', 'page']); @endphp
     <a href="{{ route('admin.requirements.index', $q) }}" class="{{ ! request('status') ? 'active' : '' }}">{{ __('All') }}<span class="count">{{ $counts->sum() }}</span></a>
     @foreach(config('crm.requirement_statuses') as $key => $label)
         <a href="{{ route('admin.requirements.index', $q + ['status' => $key]) }}" class="{{ request('status') === $key ? 'active' : '' }}">{{ __($label) }}<span class="count">{{ $counts[$key] ?? 0 }}</span></a>
@@ -47,7 +47,7 @@
         @if(auth()->user()->seesAllRecords())
         <div class="col-6 col-md-3 col-lg">
             <select name="assigned_to" class="form-select"><option value="">{{ __('All staff') }}</option>
-                @foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('assigned_to') == $s->id)>{{ $s->name }}</option>@endforeach</select>
+                @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
         @include('partials.filter-actions')
@@ -78,7 +78,7 @@
                         <div class="small text-muted text-truncate" style="max-width:260px" title="{{ $r->details }}">{{ $r->details }}</div>
                     </td>
                     <td data-label="{{ __('Client') }}">
-                        <a href="{{ route('admin.clients.show', $r->client_id) }}" class="fw-600">{{ optional($r->client)->name }}</a>
+                        <a href="{{ route('admin.clients.show', $r->client) }}" class="fw-600">{{ optional($r->client)->name }}</a>
                         <div class="cell-sub">{{ optional($r->client)->mobile }}</div>
                     </td>
                     <td data-label="{{ __('Looking for') }}" class="small">

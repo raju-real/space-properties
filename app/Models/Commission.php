@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Commission extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use SoftDeletes, LogsActivity, Labels;
 
     protected $fillable = ['property_id', 'booking_id', 'party', 'user_id', 'party_name', 'amount', 'paid_amount', 'status', 'date', 'note', 'created_by'];
@@ -32,7 +32,7 @@ class Commission extends Model
     public function booking() { return $this->belongsTo(Booking::class)->withTrashed(); }
     public function staff() { return $this->belongsTo(User::class, 'user_id')->withTrashed(); }
 
-    public function logLabel(): string { return '#' . $this->id . ' ' . $this->party . ' ' . money($this->amount); }
+    public function logLabel(): string { return $this->unique_id . ' ' . $this->party . ' ' . money($this->amount); }
 
     public function dueAmount(): float { return max(0, $this->amount - $this->paid_amount); }
     public function partyLabel(): string { return self::optionLabel('commission_parties', $this->party); }

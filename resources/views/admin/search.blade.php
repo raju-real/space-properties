@@ -57,5 +57,26 @@
         </ul>
     </div></div>
     @endif
+    @if($results['tenants']->count())
+    <div class="col-lg-6"><div class="card h-100">
+        <div class="card-header"><span class="title"><i class="bi bi-person-vcard"></i>{{ __('Tenants') }}</span><a href="{{ route('admin.tenants.index', ['q' => $q]) }}" class="small">{{ __('All') }} →</a></div>
+        <ul class="list-group list-group-flush">
+            @foreach($results['tenants'] as $t)
+                <li class="list-group-item d-flex justify-content-between gap-2"><div><a href="{{ route('admin.tenants.show', $t) }}" class="fw-600">{{ $t->name }}</a><div class="cell-sub">{{ $t->code }} · {{ $t->mobile }}</div></div>
+                    <span class="small text-muted text-end">@foreach($t->activeLeases as $l){{ optional($l->unit)->name }}, {{ optional($l->building)->name }}<br>@endforeach</span></li>
+            @endforeach
+        </ul>
+    </div></div>
+    @endif
+    @if($results['buildings']->count())
+    <div class="col-lg-6"><div class="card h-100">
+        <div class="card-header"><span class="title"><i class="bi bi-building"></i>{{ __('Buildings') }}</span><a href="{{ route('admin.buildings.index', ['q' => $q]) }}" class="small">{{ __('All') }} →</a></div>
+        <ul class="list-group list-group-flush">
+            @foreach($results['buildings'] as $b)
+                <li class="list-group-item d-flex justify-content-between"><div><a href="{{ route('admin.buildings.show', $b) }}" class="fw-600">{{ $b->name }}</a><div class="cell-sub">{{ $b->code }} · {{ $b->location }}</div></div><span class="small text-muted">{{ $b->units_count }} {{ __('units') }}</span></li>
+            @endforeach
+        </ul>
+    </div></div>
+    @endif
 </div>
 @endsection

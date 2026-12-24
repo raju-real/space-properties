@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LoginHistory extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     public $timestamps = false;
 
     protected $fillable = ['user_id', 'username', 'success', 'ip_address', 'user_agent', 'logged_in_at', 'logged_out_at'];

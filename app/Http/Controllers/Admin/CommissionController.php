@@ -30,7 +30,7 @@ class CommissionController extends Controller
             'commissions' => $query->paginate($this->perPage())->withQueryString(),
             'totals' => $totals,
             'staff' => $this->staffOptions(),
-            'editing' => $request->edit ? Commission::with(['property', 'booking'])->find($request->edit) : null,
+            'editing' => $request->edit ? Commission::with(['property', 'booking'])->where('unique_id', (string) $request->edit)->first() : null,
         ]);
     }
 
@@ -45,7 +45,7 @@ class CommissionController extends Controller
 
     public function edit(Commission $commission)
     {
-        return redirect()->route('admin.commissions.index', ['edit' => $commission->id]);
+        return redirect()->route('admin.commissions.index', ['edit' => $commission->unique_id]);
     }
 
     public function update(Request $request, Commission $commission)

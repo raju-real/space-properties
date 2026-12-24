@@ -7,7 +7,7 @@
     $loc = app()->getLocale();
     $prev = $month->copy()->subMonth()->format('Y-m');
     $next = $month->copy()->addMonth()->format('Y-m');
-    $keep = array_filter(['staff' => $staffId ?: null, 'mine' => $mine ? 1 : null]);
+    $keep = array_filter(['staff' => uid_input('staff'), 'mine' => $mine ? 1 : null]);
     $todayKey = today()->format('Y-m-d');
     $weekdays = [__('Sun'), __('Mon'), __('Tue'), __('Wed'), __('Thu'), __('Fri'), __('Sat')];
 @endphp
@@ -42,7 +42,7 @@
                 <div class="col-6 col-md-3 col-xl-2">
                     <select name="staff" class="form-select">
                         <option value="">{{ __('All staff') }}</option>
-                        @foreach($staff as $s)<option value="{{ $s->id }}" @selected($staffId === $s->id)>{{ $s->name }}</option>@endforeach
+                        @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('staff') === $s->unique_id)>{{ $s->name }}</option>@endforeach
                     </select>
                 </div>
             @endif

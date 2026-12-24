@@ -30,8 +30,8 @@
                 @php $paidNow = $r->paidForMonth($month); @endphp
                 <tr>
                     <td class="td-main"><a href="{{ route('admin.rentals.show', $r) }}" class="code-pill">{{ $r->code }}</a></td>
-                    <td data-label="{{ __('Property') }}">@if($r->property)<a href="{{ route('admin.properties.show', $r->property_id) }}" class="fw-600">{{ $r->property->title }}</a><div class="cell-sub">{{ $r->property->code }} · {{ __('Owner') }}: {{ $r->property->owner_name }} {{ $r->property->owner_mobile }}</div>@endif</td>
-                    <td data-label="{{ __('Tenant') }}">@if($r->tenant)<a href="{{ route('admin.clients.show', $r->tenant_id) }}">{{ $r->tenant->name }}</a><div class="cell-sub">{{ $r->tenant->mobile }}</div>@endif</td>
+                    <td data-label="{{ __('Property') }}">@if($r->property)<a href="{{ route('admin.properties.show', $r->property) }}" class="fw-600">{{ $r->property->title }}</a><div class="cell-sub">{{ $r->property->code }} · {{ __('Owner') }}: {{ $r->property->owner_name }} {{ $r->property->owner_mobile }}</div>@endif</td>
+                    <td data-label="{{ __('Tenant') }}">@if($r->tenant)<a href="{{ route('admin.clients.show', $r->tenant) }}">{{ $r->tenant->name }}</a><div class="cell-sub">{{ $r->tenant->mobile }}</div>@endif</td>
                     <td data-label="{{ __('Rent') }}" class="fw-600 text-nowrap">{{ money($r->monthly_rent) }}<div class="cell-sub">{{ __('Due day') }}: {{ $r->rent_due_day }}</div></td>
                     <td data-label="{{ __('Deposit') }}" class="text-nowrap">{{ money($r->security_deposit) }}</td>
                     <td data-label="{{ __('Agreement') }}" class="text-nowrap small">{{ dt($r->start_date) }} → {{ $r->end_date ? dt($r->end_date) : __('Open') }}

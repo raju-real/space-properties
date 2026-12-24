@@ -9,7 +9,7 @@
     <link rel="icon" href="{{ asset('assets/img/icon-192.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=2">
 </head>
 <body>
 <div class="auth-wrap">
@@ -81,5 +81,6 @@
         </div>
     </div>
 </div>
+@include('partials.form-scripts')
 </body>
 </html>

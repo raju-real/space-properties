@@ -24,7 +24,7 @@
 @endif
 
 <form class="filter-bar" method="GET" data-auto-filter>
-    @foreach(['property_id', 'client_id'] as $h)@if(request($h))<input type="hidden" name="{{ $h }}" value="{{ request($h) }}">@endif @endforeach
+    @foreach(['property_id', 'client_id'] as $h)@if(uid_input($h))<input type="hidden" name="{{ $h }}" value="{{ uid_input($h) }}">@endif @endforeach
     <div class="row g-2 align-items-end">
         <div class="col-12 col-lg-3"><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Search client, mobile, property...') }}"></div>
         <div class="col-6 col-md-3 col-lg">
@@ -37,7 +37,7 @@
         </div>
         <div class="col-6 col-md-3 col-lg">
             <select name="received_by" class="form-select"><option value="">{{ __('Received by (all)') }}</option>
-                @foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('received_by') == $s->id)>{{ $s->name }}</option>@endforeach</select>
+                @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('received_by') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
         <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
@@ -62,8 +62,8 @@
             @forelse($inquiries as $i)
                 <tr>
                     <td class="td-main text-nowrap"><span class="fw-600">{{ $i->inquiry_at->format('d M Y') }}</span> <span class="cell-sub">{{ $i->inquiry_at->format('h:i A') }}</span><div><span class="code-pill">{{ $i->code }}</span></div></td>
-                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $i->client_id) }}" class="fw-600">{{ optional($i->client)->name }}</a><div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
-                    <td data-label="{{ __('Property') }}"><a href="{{ route('admin.properties.show', $i->property_id) }}">{{ optional($i->property)->code }}</a><div class="cell-sub text-truncate" style="max-width:200px">{{ optional($i->property)->title }}</div></td>
+                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $i->client) }}" class="fw-600">{{ optional($i->client)->name }}</a><div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
+                    <td data-label="{{ __('Property') }}"><a href="{{ route('admin.properties.show', $i->property) }}">{{ optional($i->property)->code }}</a><div class="cell-sub text-truncate" style="max-width:200px">{{ optional($i->property)->title }}</div></td>
                     <td data-label="{{ __('Source') }}">{{ $i->sourceLabel() }}</td>
                     <td data-label="{{ __('Received By') }}" class="small">{{ optional($i->receiver)->name ?? __('Website') }}</td>
                     <td data-label="{{ __('Interest') }}">{!! badge($i->interest_status, $i->interestLabel()) !!}</td>

@@ -78,8 +78,8 @@ class RequirementController extends Controller
             if ($request->client_mode === 'new') {
                 $request->validate([
                     'new_client_name' => 'required|string|max:255',
-                    'new_client_mobile' => 'required|string|max:20',
-                    'new_client_whatsapp' => 'nullable|string|max:20',
+                    'new_client_mobile' => 'required|string|max:20|regex:/^[0-9+\-\s]{6,20}$/',
+                    'new_client_whatsapp' => 'nullable|string|max:20|regex:/^[0-9+\-\s]{6,20}$/',
                 ]);
                 $existing = Client::findDuplicates($request->new_client_mobile, $request->new_client_whatsapp)->first();
                 $client = $existing ?: Client::create([

@@ -9,7 +9,7 @@
     <link rel="icon" href="{{ asset('assets/img/icon-192.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=4">
 </head>
 <body class="site">
 @php $logo = setting('company_logo'); $wa = preg_replace('/\D+/', '', (string) setting('company_whatsapp')); @endphp
@@ -70,6 +70,7 @@
 
 @if($wa)<a href="https://wa.me/{{ $wa }}" class="float-whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>@endif
 <script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+@include('partials.form-scripts')
 @stack('scripts')
 </body>
 </html>

@@ -8,7 +8,7 @@
         <div class="crumbs"><a href="{{ route('admin.leads.index') }}">{{ __('Leads') }}</a> / {{ __('Board') }}</div>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ request()->fullUrlWithQuery(['all' => request('all') ? null : 1]) }}" class="btn btn-light">{{ request('all') ? __('Hide Sold / Lost') : __('Show Sold / Lost') }}</a>
+        <a href="{{ uid_url_with(['all' => request('all') ? null : 1]) }}" class="btn btn-light">{{ request('all') ? __('Hide Sold / Lost') : __('Show Sold / Lost') }}</a>
         <a href="{{ route('admin.leads.index') }}" class="btn btn-light"><i class="bi bi-list-ul me-1"></i>{{ __('List') }}</a>
         <a href="{{ route('admin.leads.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i></a>
     </div>

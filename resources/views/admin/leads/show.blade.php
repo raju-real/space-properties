@@ -9,8 +9,8 @@
         <div class="crumbs"><a href="{{ route('admin.leads.index') }}">{{ __('Leads') }}</a> / {{ $lead->code }}</div>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        @if($u->canAccess('site_visits'))<a href="{{ route('admin.site-visits.create', ['client_id' => $lead->client_id, 'property_id' => $lead->property_id, 'lead_id' => $lead->id]) }}" class="btn btn-light"><i class="bi bi-geo-alt me-1"></i>{{ __('Book visit') }}</a>@endif
-        @if($u->canAccess('bookings') && $lead->property_id)<a href="{{ route('admin.bookings.create', ['client_id' => $lead->client_id, 'property_id' => $lead->property_id, 'lead_id' => $lead->id]) }}" class="btn btn-light"><i class="bi bi-journal-check me-1"></i>{{ __('Create booking') }}</a>@endif
+        @if($u->canAccess('site_visits'))<a href="{{ route('admin.site-visits.create', ['client_id' => uid_of(\App\Models\Client::class, $lead->client_id), 'property_id' => uid_of(\App\Models\Property::class, $lead->property_id), 'lead_id' => $lead->unique_id]) }}" class="btn btn-light"><i class="bi bi-geo-alt me-1"></i>{{ __('Book visit') }}</a>@endif
+        @if($u->canAccess('bookings') && $lead->property_id)<a href="{{ route('admin.bookings.create', ['client_id' => uid_of(\App\Models\Client::class, $lead->client_id), 'property_id' => uid_of(\App\Models\Property::class, $lead->property_id), 'lead_id' => $lead->unique_id]) }}" class="btn btn-light"><i class="bi bi-journal-check me-1"></i>{{ __('Create booking') }}</a>@endif
         <a href="{{ route('admin.leads.edit', $lead) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>{{ __('Edit') }}</a>
     </div>
 </div>
@@ -40,8 +40,8 @@
         <div class="card mb-3">
             <div class="card-body">
                 <dl class="detail-list" style="grid-template-columns:1fr 1fr">
-                    <div><dt>{{ __('Client') }}</dt><dd><a href="{{ route('admin.clients.show', $lead->client_id) }}">{{ optional($lead->client)->name }}</a><div class="small text-muted">{{ optional($lead->client)->mobile }}</div></dd></div>
-                    <div><dt>{{ __('Property') }}</dt><dd>@if($lead->property)<a href="{{ route('admin.properties.show', $lead->property_id) }}">{{ $lead->property->code }}</a><div class="small text-muted">{{ $lead->property->title }}</div>@else - @endif</dd></div>
+                    <div><dt>{{ __('Client') }}</dt><dd><a href="{{ route('admin.clients.show', $lead->client) }}">{{ optional($lead->client)->name }}</a><div class="small text-muted">{{ optional($lead->client)->mobile }}</div></dd></div>
+                    <div><dt>{{ __('Property') }}</dt><dd>@if($lead->property)<a href="{{ route('admin.properties.show', $lead->property) }}">{{ $lead->property->code }}</a><div class="small text-muted">{{ $lead->property->title }}</div>@else - @endif</dd></div>
                     <div><dt>{{ __('Expected Value') }}</dt><dd>{{ $lead->expected_value ? money($lead->expected_value) : '-' }}</dd></div>
                     <div><dt>{{ __('Source') }}</dt><dd>{{ $lead->sourceLabel() ?: '-' }}</dd></div>
                     <div><dt>{{ __('Assigned To') }}</dt><dd>{{ optional($lead->assignee)->name ?? '-' }}</dd></div>
@@ -57,10 +57,10 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.follow-ups.store') }}" class="row g-2">
                     @csrf
-                    <input type="hidden" name="client_id" value="{{ $lead->client_id }}">
-                    <input type="hidden" name="lead_id" value="{{ $lead->id }}">
-                    <input type="hidden" name="property_id" value="{{ $lead->property_id }}">
-                    <input type="hidden" name="assigned_to" value="{{ $lead->assigned_to ?? $u->id }}">
+                    <input type="hidden" name="client_id" value="{{ uid_of(\App\Models\Client::class, $lead->client_id) }}">
+                    <input type="hidden" name="lead_id" value="{{ $lead->unique_id }}">
+                    <input type="hidden" name="property_id" value="{{ uid_of(\App\Models\Property::class, $lead->property_id) }}">
+                    <input type="hidden" name="assigned_to" value="{{ uid_of(\App\Models\User::class, $lead->assigned_to) ?? $u->unique_id }}">
                     <input type="hidden" name="return_to" value="{{ url()->current() }}">
                     <div class="col-7"><input type="datetime-local" name="follow_up_at" class="form-control form-control-sm" required value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
                     <div class="col-5"><select name="method" class="form-select form-select-sm">@foreach(opts('followup_methods') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>

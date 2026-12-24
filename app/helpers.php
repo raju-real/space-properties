@@ -145,7 +145,7 @@ if (! function_exists('sort_link')) {
         $dir = request('dir', 'desc');
         $newDir = ($current === $column && $dir === 'asc') ? 'desc' : 'asc';
         $icon = $current === $column ? ($dir === 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up opacity-25';
-        $url = request()->fullUrlWithQuery(['sort' => $column, 'dir' => $newDir, 'page' => null]);
+        $url = uid_url_with(['sort' => $column, 'dir' => $newDir, 'page' => null]);
 
         return '<a href="' . e($url) . '" class="sort-link">' . e($label) . ' <i class="bi ' . $icon . '"></i></a>';
     }
@@ -212,5 +212,107 @@ if (! function_exists('plain_text')) {
         $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
 
         return $limit ? \Illuminate\Support\Str::limit($text, $limit) : $text;
+    }
+}
+
+if (! function_exists('uid')) {
+    /** Public key of a record: $model->unique_id (null-safe). Use it, never ->id, in links and form values. */
+    function uid($model): ?string
+    {
+        return $model ? $model->unique_id : null;
+    }
+}
+
+if (! function_exists('uid_of')) {
+    /** unique_id for a numeric id of a model class (one cached lookup per class and request) */
+    function uid_of(string $class, $id): ?string
+    {
+        static $maps = [];
+        if (! $id) return null;
+        if (! isset($maps[$class])) {
+            $q = $class::query();
+            if (method_exists($class, 'bootSoftDeletes')) $q->withTrashed();
+            $maps[$class] = $q->pluck('unique_id', 'id')->all();
+        }
+
+        return $maps[$class][$id] ?? null;
+    }
+}
+
+if (! function_exists('uid_input')) {
+    /** A record-key field as the browser sent it (the unique id), e.g. to pre-select a filter dropdown */
+    function uid_input(string $key, $default = null)
+    {
+        $orig = request()->attributes->get('uid_original', []);
+        if (array_key_exists($key, $orig)) return $orig[$key];
+        $v = request()->input($key);
+
+        return \App\Support\UniqueId::valid($v) ? $v : $default;
+    }
+}
+
+if (! function_exists('uid_original_input')) {
+    /** The whole input with record keys as unique ids: use with ->withInput(uid_original_input()) */
+    function uid_original_input(): array
+    {
+        return array_replace(request()->input(), request()->attributes->get('uid_original', []));
+    }
+}
+
+if (! function_exists('uid_options')) {
+    /** [unique_id => label] for a dropdown, from a query or collection of models */
+    function uid_options($models, string|\Closure $label = 'name'): array
+    {
+        $models = $models instanceof \Illuminate\Support\Collection ? $models : $models->get();
+
+        return $models->mapWithKeys(fn ($m) => [$m->unique_id => $label instanceof \Closure ? $label($m) : $m->{$label}])->all();
+    }
+}
+
+if (! function_exists('uid_fields')) {
+    /** Request fields that carry a record key on the current route => model class (config crm.uid_fields + route overrides) */
+    function uid_fields(?string $routeName = null): array
+    {
+        $map = config('crm.uid_fields', []);
+        $name = $routeName ?? (string) optional(request()->route())->getName();
+        foreach (config('crm.uid_route_fields', []) as $pattern => $fields) {
+            if (fnmatch($pattern, $name)) $map = $fields + $map;
+        }
+
+        return $map;
+    }
+}
+if (! function_exists('uid_query')) {
+    /**
+     * The current query string as the browser sent it (record keys as unique ids). Use this, not
+     * request()->query()/except()/fullUrlWithQuery(), to build links that keep the filters: those hold
+     * the numeric ids the middleware turned them into.
+     */
+    function uid_query(): array
+    {
+        $q = request()->query();
+        foreach (request()->attributes->get('uid_original', []) as $k => $v) {
+            if (array_key_exists($k, $q)) $q[$k] = $v;
+        }
+
+        return $q;
+    }
+}
+
+if (! function_exists('uid_except')) {
+    /** uid_query() without some keys: route('x.index', ['status' => 'a'] + uid_except(['status', 'page'])) */
+    function uid_except(array|string $keys): array
+    {
+        return \Illuminate\Support\Arr::except(uid_query(), (array) $keys);
+    }
+}
+
+if (! function_exists('uid_url_with')) {
+    /** The current URL with some query values changed (null removes one), keeping unique ids */
+    function uid_url_with(array $params): string
+    {
+        $q = array_filter(array_merge(uid_query(), $params), fn ($v) => $v !== null);
+
+        return request()->url() . ($q ? '?' . \Illuminate\Support\Arr::query($q) : '');
     }
 }

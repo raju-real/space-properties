@@ -71,7 +71,7 @@
                                     <form method="POST" action="{{ route('admin.backups.verify', $b) }}" class="d-inline">@csrf<button class="btn btn-sm btn-icon btn-light" title="{{ __('Verify (test the file)') }}" data-bs-toggle="tooltip"><i class="bi bi-patch-check"></i></button></form>
                                     <form method="POST" action="{{ route('admin.backups.offsite', $b) }}" class="d-inline">@csrf<button class="btn btn-sm btn-icon btn-light" title="{{ __('Copy to external / off-site folder') }}" data-bs-toggle="tooltip"><i class="bi bi-device-hdd"></i></button></form>
                                     @if($isSuper && in_array($b->type, ['database', 'full', 'safety', 'uploaded']))
-                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#restoreModal" data-backup-id="{{ $b->id }}" data-backup-name="{{ $b->filename }}" data-backup-date="{{ dt($b->created_at, true) }}" data-backup-type="{{ $b->type }}"><i class="bi bi-arrow-counterclockwise"></i> {{ __('Restore') }}</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#restoreModal" data-backup-id="{{ $b->unique_id }}" data-backup-name="{{ $b->filename }}" data-backup-date="{{ dt($b->created_at, true) }}" data-backup-type="{{ $b->type }}"><i class="bi bi-arrow-counterclockwise"></i> {{ __('Restore') }}</button>
                                     @endif
                                 @endif
                                 @if($isSuper)
@@ -95,7 +95,7 @@
                 <form method="POST" action="{{ route('admin.backups.tests.store') }}" class="row g-2 align-items-end">
                     @csrf
                     <div class="col-md-4"><label class="form-label">{{ __('Backup tested') }}</label>
-                        <select name="backup_id" class="form-select"><option value="">-</option>@foreach($restorable as $rb)<option value="{{ $rb->id }}">{{ dt($rb->created_at) }} · {{ $rb->type }} · {{ human_size($rb->size) }}</option>@endforeach</select></div>
+                        <select name="backup_id" class="form-select"><option value="">-</option>@foreach($restorable as $rb)<option value="{{ $rb->unique_id }}">{{ dt($rb->created_at) }} · {{ $rb->type }} · {{ human_size($rb->size) }}</option>@endforeach</select></div>
                     @include('partials.field', ['name' => 'tested_at', 'label' => __('Test date'), 'type' => 'date', 'value' => today(), 'required' => true, 'col' => 'col-6 col-md-2'])
                     @include('partials.field', ['name' => 'computer', 'label' => __('Test computer'), 'col' => 'col-6 col-md-3', 'placeholder' => __('e.g. Office PC-2')])
                     @include('partials.field', ['name' => 'result', 'label' => __('Result'), 'type' => 'select', 'options' => ['pass' => __('Pass'), 'fail' => __('Fail')], 'value' => 'pass', 'empty' => false, 'required' => true, 'col' => 'col-md-3'])

@@ -85,7 +85,7 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <div class="card h-100">
-                    <div class="card-header"><span class="title"><i class="bi bi-people"></i>{{ __('Assigned clients') }}</span><a href="{{ route('admin.clients.index', ['assigned_to' => $user->id]) }}" class="small">{{ __('All') }} →</a></div>
+                    <div class="card-header"><span class="title"><i class="bi bi-people"></i>{{ __('Assigned clients') }}</span><a href="{{ route('admin.clients.index', ['assigned_to' => $user->unique_id]) }}" class="small">{{ __('All') }} →</a></div>
                     <ul class="list-group list-group-flush small">
                         @forelse($clients as $c)<li class="list-group-item"><a href="{{ route('admin.clients.show', $c) }}">{{ $c->name }}</a> <span class="text-muted">· {{ $c->mobile }}</span></li>
                         @empty<li class="list-group-item text-muted">{{ __('None') }}</li>@endforelse
@@ -94,7 +94,7 @@
             </div>
             <div class="col-md-6">
                 <div class="card h-100">
-                    <div class="card-header"><span class="title"><i class="bi bi-house"></i>{{ __('Assigned properties') }}</span><a href="{{ route('admin.properties.index', ['assigned_to' => $user->id]) }}" class="small">{{ __('All') }} →</a></div>
+                    <div class="card-header"><span class="title"><i class="bi bi-house"></i>{{ __('Assigned properties') }}</span><a href="{{ route('admin.properties.index', ['assigned_to' => $user->unique_id]) }}" class="small">{{ __('All') }} →</a></div>
                     <ul class="list-group list-group-flush small">
                         @forelse($properties as $pr)<li class="list-group-item"><a href="{{ route('admin.properties.show', $pr) }}">{{ $pr->code }}</a> <span class="text-muted">· {{ \Illuminate\Support\Str::limit($pr->title, 40) }}</span></li>
                         @empty<li class="list-group-item text-muted">{{ __('None') }}</li>@endforelse

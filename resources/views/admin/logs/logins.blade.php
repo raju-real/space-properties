@@ -13,7 +13,7 @@
 <form class="filter-bar" method="GET" data-auto-filter>
     <div class="row g-2 align-items-end">
         <div class="col-12 col-lg-3"><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Search username or IP...') }}"></div>
-        <div class="col-6 col-md-3 col-lg"><select name="user_id" class="form-select"><option value="">{{ __('All staff') }}</option>@foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('user_id') == $s->id)>{{ $s->name }}</option>@endforeach</select></div>
+        <div class="col-6 col-md-3 col-lg"><select name="user_id" class="form-select"><option value="">{{ __('All staff') }}</option>@foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('user_id') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><select name="success" class="form-select"><option value="">{{ __('All attempts') }}</option><option value="1" @selected(request('success') === '1')>{{ __('Successful') }}</option><option value="0" @selected(request('success') === '0')>{{ __('Failed') }}</option></select></div>
         <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
         <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>

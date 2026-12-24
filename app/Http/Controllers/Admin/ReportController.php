@@ -69,11 +69,13 @@ class ReportController extends Controller
 
     private function period(Request $request, string $type): array
     {
-        if ($request->from || $request->to) {
-            return [
-                Carbon::parse($request->from ?: now()->startOfMonth())->startOfDay(),
-                Carbon::parse($request->to ?: now())->endOfDay(),
-            ];
+        $from = $this->filterDate($request, 'from');
+        $to = $this->filterDate($request, 'to');
+        if ($from || $to) {
+            $from = ($from ?: now()->startOfMonth())->startOfDay();
+            $to = ($to ?: now())->copy()->endOfDay();
+
+            return $to->lt($from) ? [$to->copy()->startOfDay(), $from->copy()->endOfDay()] : [$from, $to];
         }
 
         return match ($type) {

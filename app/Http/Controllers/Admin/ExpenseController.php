@@ -23,7 +23,7 @@ class ExpenseController extends Controller
         return view('admin.expenses.index', [
             'expenses' => $query->paginate($this->perPage())->withQueryString(),
             'total' => $total,
-            'editing' => $request->edit ? Expense::find($request->edit) : null,
+            'editing' => $request->edit ? Expense::where('unique_id', (string) $request->edit)->first() : null,
         ]);
     }
 
@@ -38,7 +38,7 @@ class ExpenseController extends Controller
 
     public function edit(Expense $expense)
     {
-        return redirect()->route('admin.expenses.index', ['edit' => $expense->id]);
+        return redirect()->route('admin.expenses.index', ['edit' => $expense->unique_id]);
     }
 
     public function update(Request $request, Expense $expense)

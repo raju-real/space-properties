@@ -58,7 +58,12 @@ class QueryCache
 
     public static function setEnabled(bool $on): void
     {
-        DB::table('settings')->updateOrInsert(['key' => 'query_cache_enabled'], ['value' => $on ? '1' : '0', 'updated_at' => now(), 'created_at' => now()]);
+        $row = DB::table('settings')->where('key', 'query_cache_enabled');
+        if ($row->exists()) {
+            $row->update(['value' => $on ? '1' : '0', 'updated_at' => now()]);
+        } else {
+            DB::table('settings')->insert(['key' => 'query_cache_enabled', 'value' => $on ? '1' : '0', 'unique_id' => UniqueId::make('settings'), 'updated_at' => now(), 'created_at' => now()]);
+        }
         Cache::forever(self::PREFIX . 'enabled', $on ? '1' : '0');
         self::$enabled = $on;
         self::refreshAll();

@@ -28,8 +28,8 @@
         <div class="card mb-3">
             <div class="card-body">
                 <dl class="detail-list" style="grid-template-columns:1fr 1fr">
-                    <div><dt>{{ __('Client') }}</dt><dd><a href="{{ route('admin.clients.show', $booking->client_id) }}">{{ optional($booking->client)->name }}</a><div class="small text-muted">{{ optional($booking->client)->mobile }}</div></dd></div>
-                    <div><dt>{{ __('Property') }}</dt><dd><a href="{{ route('admin.properties.show', $booking->property_id) }}">{{ optional($booking->property)->code }}</a><div class="small text-muted">{{ optional($booking->property)->title }}</div></dd></div>
+                    <div><dt>{{ __('Client') }}</dt><dd><a href="{{ route('admin.clients.show', $booking->client) }}">{{ optional($booking->client)->name }}</a><div class="small text-muted">{{ optional($booking->client)->mobile }}</div></dd></div>
+                    <div><dt>{{ __('Property') }}</dt><dd><a href="{{ route('admin.properties.show', $booking->property) }}">{{ optional($booking->property)->code }}</a><div class="small text-muted">{{ optional($booking->property)->title }}</div></dd></div>
                     <div><dt>{{ __('Booking Date') }}</dt><dd>{{ dt($booking->booking_date) }}</dd></div>
                     <div><dt>{{ __('Sales Executive') }}</dt><dd>{{ optional($booking->assignee)->name ?? '-' }}</dd></div>
                     <div><dt>{{ __('Agreement No.') }}</dt><dd>{{ $booking->agreement_no ?: '-' }}</dd></div>
@@ -47,7 +47,7 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.payments.store') }}" class="row g-2">
                     @csrf
-                    <input type="hidden" name="booking_id" value="{{ $booking->id }}">
+                    <input type="hidden" name="booking_id" value="{{ $booking->unique_id }}">
                     <div class="col-6"><label class="form-label small">{{ __('Amount') }}</label><input type="number" step="any" min="1" name="amount" class="form-control" placeholder="0" value="{{ $due > 0 ? num($due) : '' }}" required></div>
                     <div class="col-6"><label class="form-label small">{{ __('Date') }}</label><input type="date" name="paid_at" class="form-control" value="{{ today()->toDateString() }}" required></div>
                     <div class="col-6"><label class="form-label small">{{ __('Method') }}</label><select name="method" class="form-select">@foreach(opts('payment_methods') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
@@ -88,7 +88,7 @@
 
         <div class="card">
             <div class="card-header"><span class="title"><i class="bi bi-percent"></i>{{ __('Commission') }}</span>
-                @if(auth()->user()->canAccess('accounts'))<a href="{{ route('admin.commissions.index', ['property_id' => $booking->property_id]) }}" class="small">{{ __('Manage') }} →</a>@endif</div>
+                @if(auth()->user()->canAccess('accounts'))<a href="{{ route('admin.commissions.index', ['property_id' => uid($booking->property)]) }}" class="small">{{ __('Manage') }} →</a>@endif</div>
             <div class="table-responsive"><table class="table table-mobile mb-0">
                 <thead><tr><th>{{ __('Type') }}</th><th>{{ __('Party') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Paid / Received') }}</th><th>{{ __('Status') }}</th></tr></thead>
                 <tbody>
@@ -109,12 +109,12 @@
                 <div class="card-body border-top">
                     <form method="POST" action="{{ route('admin.commissions.store') }}" class="row g-2 align-items-end">
                         @csrf
-                        <input type="hidden" name="booking_id" value="{{ $booking->id }}">
-                        <input type="hidden" name="property_id" value="{{ $booking->property_id }}">
+                        <input type="hidden" name="booking_id" value="{{ $booking->unique_id }}">
+                        <input type="hidden" name="property_id" value="{{ uid_of(\App\Models\Property::class, $booking->property_id) }}">
                         <input type="hidden" name="date" value="{{ today()->toDateString() }}">
                         <div class="col-md-3"><label class="form-label small">{{ __('Type') }}</label><select name="party" class="form-select form-select-sm" onchange="this.form.querySelector('.staff-pick').classList.toggle('d-none', this.value!=='staff');this.form.querySelector('.name-pick').classList.toggle('d-none', this.value==='staff')">@foreach(opts('commission_parties') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                         <div class="col-md-3 name-pick"><label class="form-label small">{{ __('Party name') }}</label><input name="party_name" class="form-control form-control-sm" placeholder="{{ __('Enter :label', ['label' => __('Party name')]) }}"></div>
-                        <div class="col-md-3 staff-pick d-none"><label class="form-label small">{{ __('Staff') }}</label><select name="user_id" class="form-select form-select-sm"><option value="">{{ __('Select :label', ['label' => __('Staff')]) }}</option>@foreach($staff as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach</select></div>
+                        <div class="col-md-3 staff-pick d-none"><label class="form-label small">{{ __('Staff') }}</label><select name="user_id" class="form-select form-select-sm"><option value="">{{ __('Select :label', ['label' => __('Staff')]) }}</option>@foreach($staff as $s)<option value="{{ $s->unique_id }}">{{ $s->name }}</option>@endforeach</select></div>
                         <div class="col-md-2"><label class="form-label small">{{ __('Amount') }}</label><input type="number" step="any" name="amount" class="form-control form-control-sm" placeholder="0" required></div>
                         <div class="col-md-2"><label class="form-label small">{{ __('Paid') }}</label><input type="number" step="any" name="paid_amount" class="form-control form-control-sm" value="0" placeholder="0"></div>
                         <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">{{ __('Add') }}</button></div>

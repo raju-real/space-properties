@@ -295,6 +295,67 @@
         });
     }
 
+    // ---- Building charges: the total adds itself up, unless it was typed by hand ----
+    window.spmCharges = function (box) {
+        if (box._charges) return box._charges;
+        const inputs = () => [...box.querySelectorAll('[data-charge]')];
+        const total = box.querySelector('[data-charge-total]');
+        const sumEl = box.querySelector('[data-charge-sum]');
+        const manualBadge = box.querySelector('[data-charge-manual]');
+        const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-IN');
+        const sum = () => inputs().reduce((s, i) => s + (parseFloat(i.value) || 0), 0);
+        const setManual = on => { box.dataset.manual = on ? '1' : ''; if (manualBadge) manualBadge.hidden = !on; };
+        const update = () => {
+            const s = sum();
+            if (sumEl) sumEl.textContent = (window.SPM_LANG?.currency || '') + ' ' + fmt(s);
+            if (box.dataset.manual !== '1') total.value = s ? Math.round(s * 100) / 100 : (inputs().some(i => i.value !== '') ? 0 : total.value);
+        };
+        // an existing total that differs from the charges was set by hand
+        setManual(total.value !== '' && Math.abs((parseFloat(total.value) || 0) - sum()) > 0.009 && inputs().some(i => i.value !== ''));
+        box.addEventListener('input', e => {
+            if (e.target.matches('[data-charge]')) update();
+            if (e.target === total) setManual(Math.abs((parseFloat(total.value) || 0) - sum()) > 0.009);
+        });
+        box.querySelector('[data-charge-recalc]')?.addEventListener('click', () => { setManual(false); update(); total.focus(); });
+        update();
+        return box._charges = {
+            fill(charges, totalValue) { // used by the bill modal and the agreement form (unit picked)
+                inputs().forEach(i => { const k = i.name.match(/\[([^\]]+)\]/)[1]; i.value = charges && charges[k] != null && charges[k] !== '' ? +charges[k] : ''; });
+                total.value = totalValue != null ? +totalValue : '';
+                setManual(totalValue != null && Math.abs((+totalValue || 0) - sum()) > 0.009);
+                update();
+            },
+        };
+    };
+    document.querySelectorAll('[data-charge-box]').forEach(spmCharges);
+
+    // ---- "Add more" document rows ----
+    document.querySelectorAll('[data-doc-rows]').forEach(wrap => {
+        let n = 1;
+        const first = wrap.querySelector('[data-doc-row]');
+        wrap.addEventListener('click', e => {
+            if (e.target.closest('[data-doc-add]')) {
+                const row = first.cloneNode(true);
+                row.querySelectorAll('input').forEach(i => { i.value = ''; i.name = i.name.replace(/documents\[\d+\]/, `documents[${n}]`); i.classList.remove('is-invalid'); });
+                n++;
+                wrap.querySelector('[data-doc-add]').parentElement.before(row);
+                row.querySelector('input[type=text]').focus();
+            }
+            const rm = e.target.closest('[data-doc-remove]');
+            if (rm) {
+                const rows = wrap.querySelectorAll('[data-doc-row]');
+                const row = rm.closest('[data-doc-row]');
+                if (rows.length > 1) row.remove(); else row.querySelectorAll('input').forEach(i => { i.value = ''; });
+            }
+        });
+        // picking a file fills an empty title with the file's name
+        wrap.addEventListener('change', e => {
+            if (!e.target.matches('input[type=file]') || !e.target.files[0]) return;
+            const title = e.target.closest('[data-doc-row]').querySelector('input[type=text]');
+            if (!title.value) title.value = e.target.files[0].name.replace(/\.[^.]+$/, '').slice(0, 150);
+        });
+    });
+
     // ---- Toasts ----
     window.spmToast = function (message, type = 'success') {
         let wrap = document.querySelector('.toast-container');
@@ -312,20 +373,8 @@
         new bootstrap.Toast(el, { delay: 3500 }).show();
     };
 
-    // ---- Confirm before submit (delete / restore etc.) ----
-    document.addEventListener('submit', function (e) {
-        const form = e.target;
-        const msg = form.getAttribute('data-confirm');
-        if (msg && !confirm(msg)) {
-            e.preventDefault();
-            return;
-        }
-        const btn = form.querySelector('[type="submit"][data-loading]');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>' + (btn.getAttribute('data-loading') || '...');
-        }
-    });
+    // Confirm before submit, Bootstrap validation and the "Please wait" button: see assets/js/forms.js
+
 
     // ---- AJAX PATCH helper ----
     async function patch(url, data) {
@@ -535,7 +584,8 @@
             .then(() => T.locale === 'bn' ? loadScript(T.editorLangUrl).catch(() => {}) : null)
             .then(() => editorAreas.forEach(area => {
                 const full = area.dataset.editor === 'full';
-                area.required = false; // hidden textarea must not block the browser's form validation
+                if (area.required) area.dataset.required = '1'; // checked by forms.js (the hidden textarea cannot use the browser check)
+                area.required = false;
                 ClassicEditor.create(area, {
                     language: T.locale === 'bn' ? 'bn' : 'en',
                     placeholder: area.placeholder || '',
@@ -550,7 +600,10 @@
                     link: { addTargetToExternalLinks: true },
                 }).then(editor => {
                     area.classList.contains('is-invalid') && editor.ui.view.element.classList.add('is-invalid');
-                    editor.model.document.on('change:data', () => editor.updateSourceElement());
+                    editor.model.document.on('change:data', () => {
+                        editor.updateSourceElement();
+                        if (editor.ui.view.element.classList.contains('is-invalid')) area.dispatchEvent(new Event('input', { bubbles: true }));
+                    });
                     area.form && area.form.addEventListener('submit', () => editor.updateSourceElement());
                 }).catch(err => console.error(err));
             }))

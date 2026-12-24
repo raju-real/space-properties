@@ -138,9 +138,23 @@ class DashboardController extends Controller
             });
         }
 
+        // Building Management: this month's rent at a glance
+        $buildingStats = null;
+        if ($user->canAccess('buildings') && \App\Models\Building::exists()) {
+            $billing = app(\App\Services\BuildingBilling::class);
+            $month = now()->format('Y-m');
+            $units = \App\Models\BuildingUnit::where('is_active', true)->whereHas('building', fn ($b) => $b->where('is_active', true))
+                ->selectRaw('status, COUNT(*) c')->groupBy('status')->pluck('c', 'status');
+            $buildingStats = $billing->summary($month, null) + [
+                'month' => $month, 'missing' => $billing->missingCount($month, null),
+                'units' => $units->sum(), 'occupied' => $units['occupied'] ?? 0, 'vacant' => $units['vacant'] ?? 0,
+                'expiring' => \App\Models\Lease::where('status', 'active')->whereNotNull('end_date')->where('end_date', '<=', today()->addDays(30))->count(),
+            ];
+        }
+
         return view('admin.dashboard', compact(
             'stats', 'chart', 'leadStages', 'todayFollowUps', 'upcomingVisits', 'recentRequirements',
-            'expiringRentals', 'activities', 'backupWarning', 'calendar'
+            'expiringRentals', 'activities', 'backupWarning', 'calendar', 'buildingStats'
         ));
     }
 
@@ -149,7 +163,7 @@ class DashboardController extends Controller
     {
         $q = trim((string) $request->get('q'));
         $user = $request->user();
-        $results = ['properties' => collect(), 'clients' => collect(), 'requirements' => collect(), 'leads' => collect()];
+        $results = ['properties' => collect(), 'clients' => collect(), 'requirements' => collect(), 'leads' => collect(), 'tenants' => collect(), 'buildings' => collect()];
 
         if (mb_strlen($q) >= 2) {
             if ($user->canAccess('properties')) {
@@ -169,6 +183,10 @@ class DashboardController extends Controller
                 $results['leads'] = Lead::visibleTo($user)->with('client')
                     ->where(fn ($w) => $w->where('code', 'like', "%$q%")->orWhereHas('client', fn ($c) => $c->search($q)))
                     ->limit(10)->get();
+            }
+            if ($user->canAccess('buildings')) {
+                $results['tenants'] = \App\Models\Tenant::search($q)->with(['activeLeases.unit', 'activeLeases.building'])->limit(10)->get();
+                $results['buildings'] = \App\Models\Building::search($q)->withCount('units')->limit(10)->get();
             }
         }
 

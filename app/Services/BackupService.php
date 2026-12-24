@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ActivityLog;
 use App\Models\Backup;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -305,6 +306,8 @@ class BackupService
             $zip->close();
 
             $this->importSql($tmp . '/x/database.sql');
+            // an older backup may predate later changes (e.g. unique_id columns): bring it up to date
+            Artisan::call('migrate', ['--force' => true]);
             $done = ['Database restored from ' . $backup->filename, 'Safety backup taken first: ' . $safety->filename];
 
             if ($restoreFiles && $backup->type === 'full') {

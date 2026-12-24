@@ -37,7 +37,7 @@
                     <td class="td-main"><span class="code-pill">{{ $p->code }}</span>@if($p->reference)<div class="cell-sub">{{ $p->reference }}</div>@endif</td>
                     <td data-label="{{ __('Date') }}">{{ dt($p->paid_at) }}</td>
                     <td data-label="{{ __('Client') }}">{{ optional($p->client)->name }}</td>
-                    <td data-label="{{ __('Booking') }}">@if($p->booking)<a href="{{ route('admin.bookings.show', $p->booking_id) }}">{{ $p->booking->code }}</a><div class="cell-sub">{{ optional($p->booking->property)->title }}</div>@endif</td>
+                    <td data-label="{{ __('Booking') }}">@if($p->booking)<a href="{{ route('admin.bookings.show', $p->booking) }}">{{ $p->booking->code }}</a><div class="cell-sub">{{ optional($p->booking->property)->title }}</div>@endif</td>
                     <td data-label="{{ __('Purpose') }}">{{ $p->purposeLabel() }}</td>
                     <td data-label="{{ __('Method') }}">{{ $p->methodLabel() }}</td>
                     <td data-label="{{ __('Amount') }}" class="text-end fw-600 text-nowrap">{{ money($p->amount) }}</td>

@@ -75,6 +75,83 @@ That page saves `properties.website_sort` (1..n) with one `CASE` update. `Proper
 
 `Admin\CalendarController` builds one month (Sunday to Saturday grid) from follow-ups, site visits, bookings, sales, payments, rentals (start and expiry), rent received, maintenance, expenses and inquiries. Each kind is shown only if the role can open its module (`kinds()`), and the page itself needs the `calendar` module in the role permission matrix. Staff who do not see all records only see their own items. Managers can filter by staff member or "Only mine". Clicking a day opens a modal grouped by kind. `?date=Y-m-d` pre-fills new follow-ups and site visits.
 
+## Building Management
+
+Module key `buildings` (role permission matrix; by default Super Admin, Manager, Property Manager and Accountant). Migration `2026_01_05_000001_create_building_management_tables.php`.
+
+- **Tables:**
+  - `buildings` (BLD-, optional `property_id` link to a CRM property)
+  - `building_units` (unique name per building; `status` is vacant / occupied / maintenance, and occupied is set only by agreements)
+  - `tenants` (TNT-; separate from CRM clients; NID is unique)
+  - `leases` (AGR-, "Rent Agreements"; `terms` is HTML with `[tokens]`)
+  - `unit_bills` (INV-; one row per agreement per month, `month` = `Y-m`, unique `(lease_id, month)`)
+  - `rent_collections` (one row per bill paid; the rows of one payment share `receipt_no` MR-000001)
+  - `documents` (polymorphic, morph map `Document::OWNERS` = tenant / lease / building, stored on the private disk under `documents/{type}/{id}`)
+- **Charges:** units, agreements and bills keep `charges` as JSON `{key: amount}` plus a stored total (`total_rent` or `amount`), which can differ from the sum because the user can type over it. The keys come from the dynamic list `building_charges`; `rent` is a system option. The usage count reads the JSON with `JSON_EXTRACT` (`crm.dynamic_lists.*.used_in` with a third element `'json'`). Shared code: the `Models\Concerns\HasCharges` trait, the `partials/charges.blade.php` view, and `window.spmCharges(box)` in app.js, which auto-totals, detects a hand-typed total and provides `.fill(charges, total)`.
+- **Billing (`App\Services\BuildingBilling`):**
+  - `generate()` creates the missing bills of a month. It is allowed up to next month only.
+  - `collect()` runs inside a transaction with `lockForUpdate`. It spreads the payment over the oldest unpaid bills first and never above the total due. The receipt number is the last one plus 1, read under the lock.
+  - `deleteReceipt()` reverses a receipt.
+  - `summary()` returns the month cards.
+  - `UnitBill::refreshPaid()` recomputes `paid` and `status` from the collections.
+  - Advance payment for future months is not supported. Create next month's bill first; it can be made up to one month ahead.
+- **Controllers:** `BuildingController`, `BuildingUnitController`, `TenantController`, `LeaseController` (also end, print and template; the default template is the setting `lease_terms_template`), `RentCollectionController` (month page, bills, collect, receipts, bill print), `BuildingReportController` (dues and collections, with `?export=print|csv` through the `Concerns\ExportsReport` trait), and `DocumentController` (upload, inline view or `?download=1`, rename, delete). The "add more" upload rows use the `Concerns\HandlesDocuments` trait and `partials/doc-rows.blade.php`.
+- **Integrations:**
+  - The recycle bin has buildings, building_units, tenants and leases. Restoring a running agreement re-occupies its unit, or refuses if the unit is taken. A permanent delete cascades in the database, and `forceDeleting` hooks remove the document files.
+  - The dashboard has a card (`admin/buildings/_dashboard.blade.php`).
+  - Global search covers tenants and buildings.
+  - The property page shows linked buildings.
+## Form validation and "Please wait" buttons
+
+`assets/js/forms.js` runs on every layout (admin, login and website) through `partials/form-scripts.blade.php`, which also passes the translated messages.
+
+- **Bootstrap validation:**
+  - Forms get `novalidate`, so the browser's own bubbles never show. On submit, the HTML rules on the fields (`required`, `type=email`, `min`/`max`, `minlength`/`maxlength`, `pattern`) are checked. A failing field gets `.is-invalid` and a message under it. This also works for Select2, the datepicker and CKEditor (`textarea[data-required]`).
+  - Fields in hidden panes are left to the server.
+  - Messages update while the user types.
+- **Please wait:** after a valid submit, every submit button of the form is disabled. They all get the common class `.is-waiting`, and the clicked one shows a spinner and "Please wait...". This stops double submits.
+  - A button's `name=value` is still sent.
+  - The buttons come back after 4 s for GET, `target` and `data-download` forms, and when the page is restored with the browser's Back button.
+  - For AJAX buttons, use `spmWait(button, true|false)`.
+- **Options:**
+  - On a form: `data-no-validate`, `data-no-wait`, `data-confirm="..."` (asked after the checks pass).
+  - On a button: `formnovalidate`, `data-no-wait`, `data-wait="Uploading..."`.
+  - On an input: `data-pattern-message="..."`.
+- **`partials.field`:** `tel` fields get `pattern="[0-9+\-\s]{6,20}"` unless `'pattern' => false`. Text and email fields get `maxlength="255"`. Number fields can take `'max' => n`.
+- **The server is the real check.** Every store or update action validates with `$request->validate()`. Front-end rules must match the server rules, for example the phone regex `/^[0-9+\-\s]{6,20}$/`.
+- **GET filter pages must not call `validate()`.** Its redirect back can return to the same bad URL and loop. Use `$this->filterDate($request, 'from', $default)` (it ignores a bad date and shows a message), `$request->integer()`, or an allow-list instead.
+
+## Unique ids (no numeric ids outside the database)
+
+**Rule:** a numeric `id` never appears in a URL, query string, form field, `data-` attribute, JSON response or on screen. Every table has a `unique_id` column: 10 random lowercase letters (for example `xlylydutbd`), unique per table. The numeric `id` stays inside the database for foreign keys and joins only.
+
+- **Models:** each model uses `\App\Models\Concerns\HasUniqueId`. The trait:
+  - fills `unique_id` when a record is created;
+  - hides `id` from arrays and JSON;
+  - makes route binding use `unique_id`, so `route('admin.clients.show', $client)` gives `/admin/clients/xlylydutbd`;
+  - adds `Model::findByUid($uid)` and `Model::idFromUid($uid)`.
+
+  A numeric id in a URL gives a 404. Generator: `App\Support\UniqueId` (`make($table)`, `valid($uid)`).
+- **New table:** add `$table->char('unique_id', 10)->unique()->after('id');` and use the trait in its model.
+  - Model inserts, `insert()`, `insertGetId()`, `insertOrIgnore()` and `upsert()` through a model query (`Model::query()->insert(...)`) fill `unique_id` themselves. `upsert` never changes the `unique_id` of an existing row.
+  - A bare `DB::table('x')->insert()` does **not** fill it. The column is NOT NULL, so the insert fails instead of saving a row without one. Pass `'unique_id' => UniqueId::make('x')`.
+- **Forms and filters that point at another record** (`client_id`, `property_id`, `assigned_to`, ...):
+  - The browser sends the other record's `unique_id`.
+  - Middleware `ResolveUniqueIds` turns it into the numeric id before the controller runs, so `exists:clients,id` rules and the controllers work unchanged. A raw number becomes 0, so it fails validation or matches nothing.
+  - The field names are listed in `config('crm.uid_fields')`, field => model. Add every new foreign-key field there. Route-specific meanings go in `uid_route_fields`; for example `tenant_id` on rentals is a Client.
+  - The original uids are kept, so a failed validation re-selects the right option (`Handler::invalid`, `uid_original_input()`).
+- **Views:**
+  - Use `route('x', $model)`, never `$model->id`.
+  - Option values and hidden inputs use `$m->unique_id`. When you only have a foreign key, use `uid_of(\App\Models\Client::class, $x->client_id)`.
+  - For the selected filter value, use `uid_input('client_id')`, not `request('client_id')`.
+  - For links that keep the current filters, use `uid_query()`, `uid_except([...])` and `uid_url_with([...])`. Pagination and `sort_link` already do this.
+  - `partials.field` converts select options automatically for fields listed in `uid_fields`.
+  - In eager loads with a column list, include `unique_id`: `'client:id,unique_id,name'`.
+- **JSON / AJAX:** return `unique_id` as the `id`. Select2 lookups and drag-and-drop order lists send uids, and the controllers map them back to ids within the parent record.
+- **Business codes** such as PRP-00001, AGR-00001 and MR-000001 are separate from ids. They are shown and used as labels. Labels in the activity log use the code, or `unique_id` when the record has no code.
+- **Cache:** lookups by `unique_id` go through the query cache like any other query. Any write bumps the table's cache version, so new records show up at once.
+- **Restore:** after importing a database backup, `BackupService::restore` runs `migrate --force`, so a backup taken before this change gets its `unique_id` columns back.
+- **Excluded tables:** framework tables (migrations, password_resets, failed_jobs, personal_access_tokens, ...) have no `unique_id`. The app never shows them.
 ## Common commands
 
 ```
@@ -89,11 +166,12 @@ On this XAMPP machine, run PHP 8.1 explicitly with `W:\xampp_8_1_10\php\php.exe`
 
 ## Database
 
-There are 25 tables, created by the migrations in `database/migrations/2026_01_01_*`:
+There are 33 tables, created by the migrations in `database/migrations/2026_01_*`:
 - `properties`, `property_media`
 - `clients`, `requirements`, `inquiries`, `leads`, `follow_ups`, `site_visits`
 - `bookings`, `payments`, `commissions`, `expenses`
 - `rentals`, `rent_payments`, `maintenance_records`
+- `buildings`, `building_units`, `tenants`, `leases`, `unit_bills`, `rent_collections`, `documents` (Building Management)
 - `users`, `login_histories`, `activity_logs`, `settings`
 - `backups`, `backup_tests`
 - Laravel's own tables

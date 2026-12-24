@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SiteVisit extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use SoftDeletes, LogsActivity, Labels, VisibleToUser;
 
     protected $fillable = ['client_id', 'property_id', 'lead_id', 'visit_at', 'status', 'feedback', 'next_action', 'assigned_to', 'created_by'];
@@ -22,7 +22,7 @@ class SiteVisit extends Model
     public function lead() { return $this->belongsTo(Lead::class)->withTrashed(); }
     public function assignee() { return $this->belongsTo(User::class, 'assigned_to')->withTrashed(); }
 
-    public function logLabel(): string { return '#' . $this->id . ' ' . optional($this->client)->name; }
+    public function logLabel(): string { return $this->unique_id . ' ' . optional($this->client)->name; }
 
     public function statusLabel(): string { return self::optionLabel('visit_statuses', $this->status); }
 }

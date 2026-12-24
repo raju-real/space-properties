@@ -24,7 +24,7 @@
         @if(auth()->user()->seesAllRecords())
         <div class="col-6 col-md-3 col-lg">
             <select name="assigned_to" class="form-select"><option value="">{{ __('All staff') }}</option>
-                @foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('assigned_to') == $s->id)>{{ $s->name }}</option>@endforeach</select>
+                @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
         <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
@@ -45,7 +45,7 @@
             @forelse($bookings as $b)
                 <tr>
                     <td class="td-main"><a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a><div class="cell-sub">{{ dt($b->booking_date) }} @if($b->agreement_no)· {{ $b->agreement_no }}@endif</div></td>
-                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $b->client_id) }}" class="fw-600">{{ optional($b->client)->name }}</a><div class="cell-sub">{{ optional($b->client)->mobile }}</div></td>
+                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $b->client) }}" class="fw-600">{{ optional($b->client)->name }}</a><div class="cell-sub">{{ optional($b->client)->mobile }}</div></td>
                     <td data-label="{{ __('Property') }}">{{ optional($b->property)->code }}<div class="cell-sub">{{ \Illuminate\Support\Str::limit(optional($b->property)->title, 28) }}</div></td>
                     <td data-label="{{ __('Agreed Price') }}" class="fw-600 text-nowrap">{{ money($b->agreed_price) }}</td>
                     <td data-label="{{ __('Paid') }}" class="text-success text-nowrap">{{ money($b->paidTotal()) }}</td>

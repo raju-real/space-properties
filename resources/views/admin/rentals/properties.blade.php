@@ -35,8 +35,8 @@
                     <td data-label="{{ __('Occupancy') }}">@if($ar)<span class="badge badge-soft-danger">{{ __('Occupied') }}</span>@else<span class="badge badge-soft-success">{{ __('Vacant') }}</span>@endif</td>
                     <td data-label="{{ __('Current Tenant') }}">@if($ar && $ar->tenant)<a href="{{ route('admin.rentals.show', $ar) }}">{{ $ar->tenant->name }}</a><div class="cell-sub">{{ money($ar->monthly_rent) }} / {{ __('month') }}@if($ar->end_date) · {{ __('until') }} {{ dt($ar->end_date) }}@endif</div>@else<span class="text-muted">-</span>@endif</td>
                     <td class="td-actions text-end text-nowrap">
-                        @if(! $ar)<a href="{{ route('admin.rentals.create', ['property_id' => $p->id]) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-plus me-1"></i>{{ __('Rent out') }}</a>@endif
-                        <a href="{{ route('admin.maintenance.index', ['property_id' => $p->id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Maintenance') }}" data-bs-toggle="tooltip"><i class="bi bi-tools"></i></a>
+                        @if(! $ar)<a href="{{ route('admin.rentals.create', ['property_id' => $p->unique_id]) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-plus me-1"></i>{{ __('Rent out') }}</a>@endif
+                        <a href="{{ route('admin.maintenance.index', ['property_id' => $p->unique_id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Maintenance') }}" data-bs-toggle="tooltip"><i class="bi bi-tools"></i></a>
                     </td>
                 </tr>
             @empty

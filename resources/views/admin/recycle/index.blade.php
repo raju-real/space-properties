@@ -23,14 +23,14 @@
             <tbody>
             @forelse($items as $item)
                 <tr>
-                    <td class="td-main"><span class="fw-600">{{ method_exists($item, 'logLabel') ? $item->logLabel() : '#' . $item->id }}</span></td>
+                    <td class="td-main"><span class="fw-600">{{ method_exists($item, 'logLabel') ? $item->logLabel() : '-' }}</span></td>
                     <td data-label="{{ __('Created') }}" class="small">{{ $item->created_at ? dt($item->created_at, true) : '-' }}</td>
                     <td data-label="{{ __('Deleted at') }}" class="small text-danger">{{ dt($item->deleted_at, true) }}</td>
                     <td class="td-actions text-end text-nowrap">
-                        <form method="POST" action="{{ route('admin.recycle.restore', [$type, $item->id]) }}" class="d-inline">@csrf
+                        <form method="POST" action="{{ route('admin.recycle.restore', [$type, $item->unique_id]) }}" class="d-inline">@csrf
                             <button class="btn btn-sm btn-soft-success"><i class="bi bi-arrow-counterclockwise me-1"></i>{{ __('Restore') }}</button></form>
                         @if(auth()->user()->isSuperAdmin())
-                            <form method="POST" action="{{ route('admin.recycle.destroy', [$type, $item->id]) }}" class="d-inline" data-confirm="{{ __('Permanently delete this record? This cannot be undone.') }}">@csrf @method('DELETE')
+                            <form method="POST" action="{{ route('admin.recycle.destroy', [$type, $item->unique_id]) }}" class="d-inline" data-confirm="{{ __('Permanently delete this record? This cannot be undone.') }}">@csrf @method('DELETE')
                                 <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-octagon me-1"></i>{{ __('Delete forever') }}</button></form>
                         @endif
                     </td>

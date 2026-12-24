@@ -27,19 +27,32 @@ class CachedQueryBuilder extends Builder
         QueryCache::bump($this->from);
     }
 
+    /** Bulk inserts skip model events, so give every new row its unique_id here */
+    private function withUniqueIds(array $values): array
+    {
+        if ($values === []) return $values;
+        $single = ! is_array(reset($values));
+        $rows = $single ? [$values] : $values;
+        foreach ($rows as &$row) {
+            if (empty($row['unique_id'])) $row['unique_id'] = UniqueId::make($this->from);
+        }
+
+        return $single ? $rows[0] : $rows;
+    }
+
     public function insert(array $values)
     {
-        return tap(parent::insert($values), fn () => $this->changed());
+        return tap(parent::insert($this->withUniqueIds($values)), fn () => $this->changed());
     }
 
     public function insertGetId(array $values, $sequence = null)
     {
-        return tap(parent::insertGetId($values, $sequence), fn () => $this->changed());
+        return tap(parent::insertGetId($this->withUniqueIds($values), $sequence), fn () => $this->changed());
     }
 
     public function insertOrIgnore(array $values)
     {
-        return tap(parent::insertOrIgnore($values), fn () => $this->changed());
+        return tap(parent::insertOrIgnore($this->withUniqueIds($values)), fn () => $this->changed());
     }
 
     public function insertUsing(array $columns, $query)
@@ -54,6 +67,11 @@ class CachedQueryBuilder extends Builder
 
     public function upsert(array $values, $uniqueBy, $update = null)
     {
+        $values = $this->withUniqueIds($values);
+        // New rows get a unique_id; existing rows must keep theirs
+        $first = is_array(reset($values)) ? reset($values) : $values;
+        $update = array_values(array_diff($update ?? array_keys($first), ['unique_id']));
+
         return tap(parent::upsert($values, $uniqueBy, $update), fn () => $this->changed());
     }
 

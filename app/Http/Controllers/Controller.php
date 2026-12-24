@@ -22,6 +22,25 @@ class Controller extends BaseController
         return in_array($pp, config('crm.per_page_options'), true) ? $pp : config('crm.per_page');
     }
 
+    /**
+     * A date from a GET filter (?from=2026-12-01). A wrong value is ignored with a message instead of
+     * validate()'s redirect back, because "back" can be the same bad URL and loop.
+     */
+    protected function filterDate(\Illuminate\Http\Request $request, string $key, ?\Illuminate\Support\Carbon $default = null): ?\Illuminate\Support\Carbon
+    {
+        $value = $request->query($key);
+        if ($value === null || $value === '') return $default;
+        if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            try {
+                return \Illuminate\Support\Carbon::createFromFormat('Y-m-d', $value)->startOfDay();
+            } catch (\Throwable $e) {
+            }
+        }
+        session()->now('error', __('":value" is not a valid date, so it was ignored.', ['value' => \Illuminate\Support\Str::limit(is_string($value) ? $value : '?', 30)]));
+
+        return $default;
+    }
+
     /** Default date-time for new follow-ups / visits: ?date=Y-m-d (from the calendar) at 11:00, else tomorrow 11:00 */
     protected function dateParam(\Illuminate\Http\Request $request): \Illuminate\Support\Carbon
     {
@@ -51,7 +70,7 @@ class Controller extends BaseController
     /** Active staff for "assigned to" dropdowns */
     protected function staffOptions()
     {
-        return User::active()->orderBy('name')->get(['id', 'name', 'role']);
+        return User::active()->orderBy('name')->get(['id', 'unique_id', 'name', 'role']);
     }
 
     protected function ensureCanDelete(): void

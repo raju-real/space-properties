@@ -6,14 +6,14 @@
 <div class="page-head">
     <div>
         <h1>{{ $editing ? __('Edit Follow-up') : __('Schedule Follow-up') }}</h1>
-        <div class="crumbs"><a href="{{ route('admin.follow-ups.index') }}">{{ __('Follow-ups') }}</a> / {{ $editing ? '#' . $followUp->id : __('New') }}</div>
+        <div class="crumbs"><a href="{{ route('admin.follow-ups.index') }}">{{ __('Follow-ups') }}</a> / {{ $editing ? __('Edit') : __('New') }}</div>
     </div>
 </div>
 
 <form method="POST" action="{{ $editing ? route('admin.follow-ups.update', $followUp) : route('admin.follow-ups.store') }}">
     @csrf
     @if($editing) @method('PUT') @endif
-    @foreach(['lead_id', 'requirement_id'] as $h)<input type="hidden" name="{{ $h }}" value="{{ old($h, $followUp->$h) }}">@endforeach
+    @foreach(['lead_id' => \App\Models\Lead::class, 'requirement_id' => \App\Models\Requirement::class] as $h => $hc)<input type="hidden" name="{{ $h }}" value="{{ old($h, uid_of($hc, $followUp->$h)) }}">@endforeach
     <div class="card" style="max-width:900px">
         <div class="card-body">
             <div class="row g-3">

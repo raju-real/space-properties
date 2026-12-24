@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** Which client contacted the company about which property, when, how and who took the call. */
 class Inquiry extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use SoftDeletes, HasCode, LogsActivity, Labels;
 
     protected static string $codePrefix = 'INQ';

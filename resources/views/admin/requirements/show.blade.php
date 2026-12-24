@@ -28,7 +28,7 @@
                     <div class="d-flex gap-3 align-items-center">
                         <span class="avatar avatar-gold" style="width:48px;height:48px">{{ mb_substr(optional($c)->name ?? '?', 0, 1) }}</span>
                         <div>
-                            <a href="{{ route('admin.clients.show', $requirement->client_id) }}" class="fw-bold fs-5">{{ optional($c)->name }}</a>
+                            <a href="{{ route('admin.clients.show', $requirement->client) }}" class="fw-bold fs-5">{{ optional($c)->name }}</a>
                             <div class="small text-muted">{{ optional($c)->code }} · {{ optional($c)->mobile }}</div>
                         </div>
                     </div>
@@ -86,9 +86,9 @@
                 @else
                     <form method="POST" action="{{ route('admin.follow-ups.store') }}" class="row g-2 mb-3">
                         @csrf
-                        <input type="hidden" name="client_id" value="{{ $requirement->client_id }}">
-                        <input type="hidden" name="requirement_id" value="{{ $requirement->id }}">
-                        <input type="hidden" name="assigned_to" value="{{ $requirement->assigned_to ?? $u->id }}">
+                        <input type="hidden" name="client_id" value="{{ uid_of(\App\Models\Client::class, $requirement->client_id) }}">
+                        <input type="hidden" name="requirement_id" value="{{ $requirement->unique_id }}">
+                        <input type="hidden" name="assigned_to" value="{{ uid_of(\App\Models\User::class, $requirement->assigned_to) ?? $u->unique_id }}">
                         <input type="hidden" name="return_to" value="{{ url()->current() }}">
                         <input type="hidden" name="note" value="{{ __('Follow up on requirement :code', ['code' => $requirement->code]) }}">
                         <div class="col-7"><input type="datetime-local" name="follow_up_at" class="form-control form-control-sm" required value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
@@ -137,7 +137,7 @@
                                         @endphp
                                         @if($wa)<a href="{{ $wa }}" target="_blank" class="btn btn-sm btn-whatsapp flex-grow-1"><i class="bi bi-whatsapp"></i> {{ __('Send') }}</a>@endif
                                         <form method="POST" action="{{ route('admin.requirements.suggest', $requirement) }}" class="flex-grow-1">
-                                            @csrf <input type="hidden" name="property_id" value="{{ $p->id }}">
+                                            @csrf <input type="hidden" name="property_id" value="{{ $p->unique_id }}">
                                             <button class="btn btn-sm btn-outline-primary w-100" title="{{ __('Record as suggested (creates an inquiry)') }}"><i class="bi bi-bookmark-check"></i> {{ __('Mark suggested') }}</button>
                                         </form>
                                     </div>

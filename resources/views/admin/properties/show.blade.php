@@ -15,11 +15,12 @@
         <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-lightning me-1"></i>{{ __('Quick actions') }}</button>
             <ul class="dropdown-menu dropdown-menu-end">
-                @if($u->canAccess('inquiries'))<li><a class="dropdown-item" href="{{ route('admin.inquiries.create', ['property_id' => $property->id]) }}"><i class="bi bi-telephone-inbound me-2"></i>{{ __('Log inquiry') }}</a></li>@endif
-                @if($u->canAccess('leads'))<li><a class="dropdown-item" href="{{ route('admin.leads.create', ['property_id' => $property->id]) }}"><i class="bi bi-funnel me-2"></i>{{ __('Create lead') }}</a></li>@endif
-                @if($u->canAccess('site_visits'))<li><a class="dropdown-item" href="{{ route('admin.site-visits.create', ['property_id' => $property->id]) }}"><i class="bi bi-geo-alt me-2"></i>{{ __('Book site visit') }}</a></li>@endif
-                @if($u->canAccess('bookings'))<li><a class="dropdown-item" href="{{ route('admin.bookings.create', ['property_id' => $property->id]) }}"><i class="bi bi-journal-check me-2"></i>{{ __('New booking') }}</a></li>@endif
-                @if($u->canAccess('rentals'))<li><a class="dropdown-item" href="{{ route('admin.rentals.create', ['property_id' => $property->id]) }}"><i class="bi bi-key me-2"></i>{{ __('Rent out') }}</a></li>@endif
+                @if($u->canAccess('inquiries'))<li><a class="dropdown-item" href="{{ route('admin.inquiries.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-telephone-inbound me-2"></i>{{ __('Log inquiry') }}</a></li>@endif
+                @if($u->canAccess('leads'))<li><a class="dropdown-item" href="{{ route('admin.leads.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-funnel me-2"></i>{{ __('Create lead') }}</a></li>@endif
+                @if($u->canAccess('site_visits'))<li><a class="dropdown-item" href="{{ route('admin.site-visits.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-geo-alt me-2"></i>{{ __('Book site visit') }}</a></li>@endif
+                @if($u->canAccess('bookings'))<li><a class="dropdown-item" href="{{ route('admin.bookings.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-journal-check me-2"></i>{{ __('New booking') }}</a></li>@endif
+                @if($u->canAccess('rentals'))<li><a class="dropdown-item" href="{{ route('admin.rentals.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-key me-2"></i>{{ __('Rent out') }}</a></li>@endif
+                @if($u->canAccess('buildings'))<li><a class="dropdown-item" href="{{ route('admin.buildings.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-building me-2"></i>{{ __('Manage as building (units & tenants)') }}</a></li>@endif
             </ul>
         </div>
         <a href="{{ route('admin.properties.edit', $property) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>{{ __('Edit') }}</a>
@@ -117,7 +118,7 @@
                         @forelse($property->inquiries as $i)
                             <tr>
                                 <td data-label="{{ __('Date') }}" class="text-nowrap">{{ dt($i->inquiry_at, true) }}</td>
-                                <td class="td-main"><a href="{{ route('admin.clients.show', $i->client_id) }}" class="fw-600">{{ optional($i->client)->name }}</a><div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
+                                <td class="td-main"><a href="{{ route('admin.clients.show', $i->client) }}" class="fw-600">{{ optional($i->client)->name }}</a><div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
                                 <td data-label="{{ __('Source') }}">{{ $i->sourceLabel() }}</td>
                                 <td data-label="{{ __('Received By') }}">{{ optional($i->receiver)->name }}</td>
                                 <td data-label="{{ __('Interest') }}">{!! badge($i->interest_status, $i->interestLabel()) !!}</td>
@@ -251,6 +252,21 @@
                 </form>
             </div>
         </div>
+
+        @php $linkedBuildings = $u->canAccess('buildings') ? $property->buildings()->withCount(['units', 'units as occupied_count' => fn ($q) => $q->where('status', 'occupied')])->get() : collect(); @endphp
+        @if($linkedBuildings->isNotEmpty())
+        <div class="card mb-3">
+            <div class="card-header"><span class="title"><i class="bi bi-building"></i>{{ __('Building Management') }}</span></div>
+            <div class="list-group list-group-flush">
+                @foreach($linkedBuildings as $b)
+                    <a href="{{ route('admin.buildings.show', $b) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span><span class="fw-600">{{ $b->name }}</span><div class="cell-sub">{{ $b->code }}</div></span>
+                        <span class="small text-muted">{{ $b->occupied_count }} / {{ $b->units_count }} {{ __('rented') }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+        @endif
 
         <div class="card">
             <div class="card-header"><span class="title"><i class="bi bi-file-earmark-lock"></i>{{ __('Documents') }} ({{ $property->documents->count() }})</span></div>

@@ -13,7 +13,7 @@
 <form method="POST" action="{{ $editing ? route('admin.bookings.update', $booking) : route('admin.bookings.store') }}">
     @csrf
     @if($editing) @method('PUT') @endif
-    <input type="hidden" name="lead_id" value="{{ old('lead_id', $booking->lead_id) }}">
+    <input type="hidden" name="lead_id" value="{{ old('lead_id', uid_of(\App\Models\Lead::class, $booking->lead_id)) }}">
     <div class="card" style="max-width:1100px">
         <div class="card-body">
             <div class="form-section">{{ __('Client & property') }}</div>

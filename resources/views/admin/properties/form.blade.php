@@ -45,7 +45,7 @@
                     <div class="form-section mt-4">{{ __('Size & price') }}</div>
                     <div class="row g-3">
                         @include('partials.field', ['name' => 'size', 'label' => __('Property Size'), 'type' => 'number', 'value' => $property->size, 'col' => 'col-6 col-md-3'])
-                        @include('partials.field', ['name' => 'size_unit', 'label' => __('Unit'), 'type' => 'select', 'options' => opts('size_units'), 'value' => $property->size_unit, 'col' => 'col-6 col-md-3', 'empty' => false])
+                        @include('partials.field', ['name' => 'size_unit', 'label' => __('Size unit'), 'type' => 'select', 'options' => opts('size_units'), 'value' => $property->size_unit, 'col' => 'col-6 col-md-3', 'empty' => false])
                         @include('partials.field', ['name' => 'price', 'label' => __('Asking Price'), 'type' => 'money', 'value' => $property->price, 'col' => 'col-md-4', 'help' => __('For rent: monthly rent')])
                         <div class="col-md-2 d-flex align-items-end">
                             <div class="form-check mb-2">

@@ -67,7 +67,7 @@
     @else
         <ol class="wo-list {{ $featuredTab ? 'wo-featured' : '' }}" data-website-order="{{ route('admin.website-order.update', ['list' => $list]) }}">
             @foreach($properties as $p)
-                <li class="wo-row" data-sort-id="{{ $p->id }}" @if($featuredTab) data-cutoff="{{ __('Below this line: not shown on the home page') }}" @endif>
+                <li class="wo-row" data-sort-id="{{ $p->unique_id }}" @if($featuredTab) data-cutoff="{{ __('Below this line: not shown on the home page') }}" @endif>
                     <span class="wo-handle" data-drag-handle title="{{ __('Drag to move') }}" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
                     <span class="wo-pos" data-wo-pos>{{ $loop->iteration }}</span>
                     <img src="{{ $p->coverUrl() }}" alt="" class="wo-thumb" loading="lazy" draggable="false">

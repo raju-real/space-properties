@@ -38,4 +38,14 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
+    /** Flash the form as it was sent: record keys go back as unique ids, not the numeric ids they were turned into */
+    protected function invalid($request, \Illuminate\Validation\ValidationException $exception)
+    {
+        $input = array_replace($request->input(), $request->attributes->get('uid_original', []));
+
+        return redirect($exception->redirectTo ?? url()->previous())
+            ->withInput(\Illuminate\Support\Arr::except($input, $this->dontFlash))
+            ->withErrors($exception->errors(), $request->input('_error_bag', $exception->errorBag));
+    }
 }

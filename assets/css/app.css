@@ -624,3 +624,27 @@ body.is-sorting, body.is-sorting * { cursor: grabbing !important; user-select: n
 .wo-off-home { display: none; }
 .wo-star-on { color: #a6740a; }
 .btn-soft-warning { background: #fff5da; color: #a6740a; border-color: transparent; } .btn-soft-warning:hover { background: var(--spm-gold); color: var(--spm-navy); }
+
+/* ---- Building Management ---- */
+.building-card { transition: transform .15s ease, box-shadow .15s ease; }
+.building-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15, 42, 74, .09); }
+.building-card a.h6 { color: var(--spm-navy); }
+.building-icon { width: 42px; height: 42px; border-radius: 11px; background: var(--spm-gold-soft); color: #9a7a12; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+.mini-stat { display: inline-block; width: 100%; background: #f5f7fa; border-radius: 8px; padding: .4rem .5rem; color: var(--spm-muted); line-height: 1.25; text-decoration: none; }
+a.mini-stat { width: auto; color: inherit; } a.mini-stat:hover { background: #e7edf5; }
+.mini-stat .fw-bold { color: var(--spm-navy); }
+.mini-stat .fw-bold.text-danger { color: #c0392b !important; } .mini-stat .fw-bold.text-success { color: #12805c !important; }
+.unit-name { display: inline-block; font-weight: 700; color: var(--spm-navy); background: #eef2f7; border-radius: 6px; padding: .05rem .45rem; font-size: .88rem; }
+.charges-box { background: #fafbfc; border: 1px solid #e6eaf0; border-radius: 12px; padding: 1rem; }
+.charges-total { background: #fff; border: 1px dashed #c9a227; border-radius: 10px; padding: .75rem .9rem; }
+.charges-total input[data-charge-total] { font-size: 1.1rem; }
+.doc-row { background: #fafbfc; border: 1px solid #e6eaf0; border-radius: 10px; padding: .55rem .4rem; margin: 0 0 .5rem !important; }
+.month-nav { flex-wrap: nowrap; }
+.month-nav .dp-wrap { flex: 1 1 auto; min-width: 150px; }
+.month-nav .dp-wrap .form-control { border-radius: 0; text-align: center; font-weight: 600; }
+
+/* ---- Forms: "Please wait" buttons (forms.js) and Bootstrap validation extras ---- */
+.btn.is-waiting, .btn.is-waiting:disabled { cursor: progress; pointer-events: none; opacity: .8; }
+.btn.is-waiting .spinner-border { width: .95rem; height: .95rem; border-width: .15em; vertical-align: -.15em; }
+.form-check .form-check-input.is-invalid ~ .form-check-label { color: var(--bs-form-invalid-color, #dc3545); }
+.dp-wrap .dp-input.is-invalid { background-position: right 2.2rem center; }

@@ -139,7 +139,7 @@ class StaffController extends Controller
             'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users')->ignore($user)],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users')->ignore($user)],
             'staff_id' => ['nullable', 'string', 'max:20', Rule::unique('users')->ignore($user)],
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:20|regex:/^[0-9+\-\s]{6,20}$/',
             'role' => ['required', Rule::in(array_keys(config('crm.roles')))],
             'designation' => 'nullable|string|max:255',
             'joining_date' => 'nullable|date',

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Backup extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     protected $fillable = ['filename', 'type', 'schedule', 'size', 'status', 'encrypted', 'checksum', 'offsite_path', 'message', 'created_by'];
 
     protected $casts = ['encrypted' => 'boolean'];

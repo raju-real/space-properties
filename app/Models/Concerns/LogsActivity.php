@@ -30,6 +30,6 @@ trait LogsActivity
     /** Short label used in logs and the recycle bin */
     public function logLabel(): string
     {
-        return trim(($this->code ?? '#' . $this->id) . ' ' . ($this->title ?? $this->name ?? ''));
+        return trim(($this->code ?? $this->unique_id) . ' ' . ($this->title ?? $this->name ?? ''));
     }
 }

@@ -67,12 +67,12 @@
                             <td data-label="{{ __('Status') }}">
                                 <form method="POST" action="{{ route('admin.options.toggle', $o) }}" class="m-0">@csrf @method('PATCH')
                                     <div class="form-check form-switch m-0" title="{{ __('Switch on / off') }}">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="opt{{ $o->id }}" @checked($o->is_active) onchange="this.disabled=true;this.form.submit()">
-                                        <label class="form-check-label small {{ $o->is_active ? 'text-success' : 'text-muted' }}" for="opt{{ $o->id }}">{{ $o->is_active ? __('Active') : __('Inactive') }}</label>
+                                        <input class="form-check-input" type="checkbox" role="switch" id="opt{{ $o->unique_id }}" @checked($o->is_active) onchange="this.disabled=true;this.form.submit()">
+                                        <label class="form-check-label small {{ $o->is_active ? 'text-success' : 'text-muted' }}" for="opt{{ $o->unique_id }}">{{ $o->is_active ? __('Active') : __('Inactive') }}</label>
                                     </div></form>
                             </td>
                             <td class="td-actions text-end text-nowrap">
-                                <a href="{{ route('admin.options.index', ['list' => $list, 'edit' => $o->id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Edit') }}"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ route('admin.options.index', ['list' => $list, 'edit' => $o->unique_id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Edit') }}"><i class="bi bi-pencil"></i></a>
                                 @if(! $o->is_system && ! $o->usage)
                                     <form method="POST" action="{{ route('admin.options.destroy', $o) }}" class="d-inline" data-confirm="{{ __('Delete this option?') }}">@csrf @method('DELETE')
                                         <button class="btn btn-sm btn-icon btn-outline-danger" title="{{ __('Delete') }}"><i class="bi bi-trash"></i></button></form>

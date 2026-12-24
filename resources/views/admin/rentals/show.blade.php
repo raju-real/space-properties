@@ -104,11 +104,11 @@
             </table></div>
         </div>
         <div class="card">
-            <div class="card-header"><span class="title"><i class="bi bi-tools"></i>{{ __('Maintenance') }}</span><a href="{{ route('admin.maintenance.index', ['property_id' => $rental->property_id]) }}" class="small">{{ __('All for this property') }} →</a></div>
+            <div class="card-header"><span class="title"><i class="bi bi-tools"></i>{{ __('Maintenance') }}</span><a href="{{ route('admin.maintenance.index', ['property_id' => uid($rental->property)]) }}" class="small">{{ __('All for this property') }} →</a></div>
             <div class="card-body border-bottom">
                 <form method="POST" action="{{ route('admin.maintenance.store') }}" class="row g-2 align-items-end">
                     @csrf
-                    <input type="hidden" name="property_id" value="{{ $rental->property_id }}"><input type="hidden" name="rental_id" value="{{ $rental->id }}">
+                    <input type="hidden" name="property_id" value="{{ uid($rental->property) }}"><input type="hidden" name="rental_id" value="{{ $rental->unique_id }}">
                     @include('partials.field', ['name' => 'title', 'label' => __('Work / issue'), 'required' => true, 'col' => 'col-md-4', 'id' => 'm_title'])
                     @include('partials.field', ['name' => 'date', 'label' => __('Date'), 'type' => 'date', 'value' => today(), 'required' => true, 'col' => 'col-6 col-md-3', 'id' => 'm_date'])
                     @include('partials.field', ['name' => 'cost', 'label' => __('Cost'), 'type' => 'number', 'col' => 'col-6 col-md-2', 'id' => 'm_cost'])

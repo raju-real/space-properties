@@ -8,7 +8,7 @@
         @include('site._search')
         <div class="d-flex flex-wrap gap-2 mt-2 align-items-center small">
             <form method="GET" class="d-flex gap-2 align-items-center">
-                @foreach(request()->except(['sort', 'page']) as $k => $v)@if(is_string($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif @endforeach
+                @foreach(uid_except(['sort', 'page']) as $k => $v)@if(is_string($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif @endforeach
                 <span class="text-muted">{{ __('Sort') }}:</span>
                 <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto">
                     <option value="">{{ __('Newest') }}</option>
@@ -20,7 +20,7 @@
                 <select name="bedrooms" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto"><option value="">{{ __('Any') }}</option>@foreach([1, 2, 3, 4, 5] as $n)<option value="{{ $n }}" @selected(request('bedrooms') == $n)>{{ $n }}+</option>@endforeach</select>
             </form>
             <span class="ms-auto text-muted">{{ $properties->total() }} {{ __('properties found') }}</span>
-            @if(request()->query())<a href="{{ route('site.properties') }}" class="btn btn-sm btn-light">{{ __('Clear filters') }}</a>@endif
+            @if(uid_query())<a href="{{ route('site.properties') }}" class="btn btn-sm btn-light">{{ __('Clear filters') }}</a>@endif
         </div>
     </div></div>
 

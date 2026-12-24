@@ -36,7 +36,7 @@
                     <td data-label="{{ __('Interested') }}" class="text-center text-success fw-600">{{ $p->interested_count }}</td>
                     <td data-label="{{ __('Not Interested') }}" class="text-center text-danger">{{ $p->not_interested_count }}</td>
                     <td data-label="{{ __('Last Inquiry') }}" class="small">{{ $p->inquiries_max_inquiry_at ? dt($p->inquiries_max_inquiry_at, true) : '-' }}</td>
-                    <td class="td-actions text-end"><a href="{{ route('admin.inquiries.index', ['property_id' => $p->id]) }}" class="btn btn-sm btn-light">{{ __('View clients') }} →</a></td>
+                    <td class="td-actions text-end"><a href="{{ route('admin.inquiries.index', ['property_id' => $p->unique_id]) }}" class="btn btn-sm btn-light">{{ __('View clients') }} →</a></td>
                 </tr>
             @empty
                 <tr><td colspan="7">@include('partials.empty')</td></tr>

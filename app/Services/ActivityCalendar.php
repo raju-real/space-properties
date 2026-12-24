@@ -100,7 +100,7 @@ class ActivityCalendar
 
     private function loadFollowup($start, $end, User $user, ?User $for): array
     {
-        $q = FollowUp::with(['client:id,name,mobile', 'property:id,code,title', 'assignee:id,name'])
+        $q = FollowUp::with(['client:id,unique_id,name,mobile', 'property:id,unique_id,code,title', 'assignee:id,unique_id,name'])
             ->whereBetween('follow_up_at', [$start, $end->copy()->endOfDay()]);
         $this->scopeOwner($q, $user, $for);
 
@@ -116,7 +116,7 @@ class ActivityCalendar
 
     private function loadVisit($start, $end, User $user, ?User $for): array
     {
-        $q = SiteVisit::with(['client:id,name', 'property:id,code,title,location', 'assignee:id,name'])
+        $q = SiteVisit::with(['client:id,unique_id,name', 'property:id,unique_id,code,title,location', 'assignee:id,unique_id,name'])
             ->whereBetween('visit_at', [$start, $end->copy()->endOfDay()]);
         $this->scopeOwner($q, $user, $for);
 
@@ -130,7 +130,7 @@ class ActivityCalendar
 
     private function loadBooking($start, $end, User $user, ?User $for): array
     {
-        $q = Booking::with(['client:id,name', 'property:id,code,title', 'assignee:id,name'])
+        $q = Booking::with(['client:id,unique_id,name', 'property:id,unique_id,code,title', 'assignee:id,unique_id,name'])
             ->whereBetween('booking_date', [$start->toDateString(), $end->toDateString()]);
         $this->scopeOwner($q, $user, $for);
 
@@ -144,7 +144,7 @@ class ActivityCalendar
 
     private function loadSale($start, $end, User $user, ?User $for): array
     {
-        $q = Booking::with(['client:id,name', 'property:id,code,title', 'assignee:id,name'])
+        $q = Booking::with(['client:id,unique_id,name', 'property:id,unique_id,code,title', 'assignee:id,unique_id,name'])
             ->where('sale_status', 'sold')->whereBetween('sold_at', [$start->toDateString(), $end->toDateString()]);
         $this->scopeOwner($q, $user, $for);
 
@@ -158,7 +158,7 @@ class ActivityCalendar
 
     private function loadPayment($start, $end, User $user, ?User $for): array
     {
-        $q = Payment::with(['client:id,name', 'booking:id,code,assigned_to,created_by', 'receiver:id,name'])
+        $q = Payment::with(['client:id,unique_id,name', 'booking:id,unique_id,code,assigned_to,created_by', 'receiver:id,unique_id,name'])
             ->whereBetween('paid_at', [$start->toDateString(), $end->toDateString()]);
         $who = $for ?: ($user->seesAllRecords() ? null : $user);
         if ($who) {
@@ -176,7 +176,7 @@ class ActivityCalendar
 
     private function loadRental($start, $end, User $user, ?User $for): array
     {
-        $q = Rental::with(['tenant:id,name', 'property:id,code,title'])
+        $q = Rental::with(['tenant:id,unique_id,name', 'property:id,unique_id,code,title'])
             ->where(fn ($w) => $w->whereBetween('start_date', [$start->toDateString(), $end->toDateString()])
                 ->orWhereBetween('end_date', [$start->toDateString(), $end->toDateString()]));
         if ($for) $q->where('created_by', $for->id);
@@ -197,7 +197,7 @@ class ActivityCalendar
 
     private function loadRent($start, $end, User $user, ?User $for): array
     {
-        $q = RentPayment::with(['rental:id,code,tenant_id,property_id', 'rental.tenant:id,name', 'rental.property:id,code'])
+        $q = RentPayment::with(['rental:id,unique_id,code,tenant_id,property_id', 'rental.tenant:id,unique_id,name', 'rental.property:id,unique_id,code'])
             ->whereBetween('paid_at', [$start->toDateString(), $end->toDateString()]);
         if ($for) $q->where('created_by', $for->id);
 
@@ -211,7 +211,7 @@ class ActivityCalendar
 
     private function loadMaintenance($start, $end, User $user, ?User $for): array
     {
-        $q = MaintenanceRecord::with('property:id,code,title')->whereBetween('date', [$start->toDateString(), $end->toDateString()]);
+        $q = MaintenanceRecord::with('property:id,unique_id,code,title')->whereBetween('date', [$start->toDateString(), $end->toDateString()]);
         if ($for) $q->where('created_by', $for->id);
 
         return $q->get()->map(fn ($m) => $this->item(
@@ -222,7 +222,7 @@ class ActivityCalendar
 
     private function loadExpense($start, $end, User $user, ?User $for): array
     {
-        $q = Expense::with('creator:id,name')->whereBetween('date', [$start->toDateString(), $end->toDateString()]);
+        $q = Expense::with('creator:id,unique_id,name')->whereBetween('date', [$start->toDateString(), $end->toDateString()]);
         if ($for) $q->where('created_by', $for->id);
 
         return $q->get()->map(fn ($x) => $this->item(
@@ -233,7 +233,7 @@ class ActivityCalendar
 
     private function loadInquiry($start, $end, User $user, ?User $for): array
     {
-        $q = Inquiry::with(['client:id,name', 'property:id,code,title', 'receiver:id,name'])
+        $q = Inquiry::with(['client:id,unique_id,name', 'property:id,unique_id,code,title', 'receiver:id,unique_id,name'])
             ->whereBetween('inquiry_at', [$start, $end->copy()->endOfDay()]);
         $who = $for ?: ($user->seesAllRecords() ? null : $user);
         if ($who) $q->where(fn ($w) => $w->where('received_by', $who->id)->orWhere('created_by', $who->id));

@@ -56,6 +56,7 @@ return [
         'bookings'     => 'Bookings & Sales',
         'accounts'     => 'Commission & Accounts',
         'rentals'      => 'Rentals',
+        'buildings'    => 'Building Management',
         'staff'        => 'Staff',
         'reports'      => 'Reports',
         'backups'      => 'Backup & Restore',
@@ -66,12 +67,12 @@ return [
 
     // Default role => modules. super_admin always has everything.
     'permissions' => [
-        'manager'             => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'followups', 'site_visits', 'bookings', 'accounts', 'rentals', 'staff', 'reports', 'logs', 'recycle'],
+        'manager'             => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'followups', 'site_visits', 'bookings', 'accounts', 'rentals', 'buildings', 'staff', 'reports', 'logs', 'recycle'],
         'sales_executive'     => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'followups', 'site_visits', 'bookings'],
         'marketing_executive' => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'followups'],
         'land_executive'      => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'followups', 'site_visits'],
-        'property_manager'    => ['dashboard', 'calendar', 'properties', 'clients', 'inquiries', 'followups', 'site_visits', 'rentals'],
-        'accountant'          => ['dashboard', 'calendar', 'bookings', 'accounts', 'rentals', 'reports'],
+        'property_manager'    => ['dashboard', 'calendar', 'properties', 'clients', 'inquiries', 'followups', 'site_visits', 'rentals', 'buildings'],
+        'accountant'          => ['dashboard', 'calendar', 'bookings', 'accounts', 'rentals', 'buildings', 'reports'],
     ],
 
     /*
@@ -86,6 +87,11 @@ return [
         'property_purposes' => [
             'label' => 'Property Purposes', 'item' => 'Purpose',
             'used_in' => [['properties', 'purpose']],
+        ],
+        'building_charges' => [
+            'label' => 'Building Charges', 'item' => 'Charge Type',
+            // charges are stored as JSON {key: amount}: the third value tells usageCount() to look inside the JSON
+            'used_in' => [['building_units', 'charges', 'json'], ['leases', 'charges', 'json'], ['unit_bills', 'charges', 'json']],
         ],
         'expense_categories' => [
             'label' => 'Expense Categories', 'item' => 'Expense Category',
@@ -264,6 +270,43 @@ return [
         'other'       => 'Other',
     ],
 
+    // ---- Building Management ----
+    // Monthly charges of a unit (first-install defaults; edit in Dropdown Options -> Building Charges)
+    'building_charges' => [
+        'rent'           => 'House Rent',
+        'service_charge' => 'Service Charge',
+        'gas'            => 'Gas Bill',
+        'electricity'    => 'Electricity Bill',
+        'water'          => 'Water Bill',
+    ],
+
+    'unit_types' => [
+        'flat'    => 'Flat / Apartment',
+        'room'    => 'Room / Sublet',
+        'shop'    => 'Shop',
+        'office'  => 'Office',
+        'floor'   => 'Full Floor',
+        'garage'  => 'Garage / Parking',
+        'other'   => 'Other',
+    ],
+
+    'unit_statuses' => [
+        'vacant'      => 'Vacant',
+        'occupied'    => 'Occupied',
+        'maintenance' => 'Under Maintenance',
+    ],
+
+    'lease_statuses' => [
+        'active' => 'Active',
+        'ended'  => 'Ended',
+    ],
+
+    'bill_statuses' => [
+        'due'     => 'Due',
+        'partial' => 'Partly paid',
+        'paid'    => 'Paid',
+    ],
+
     'rental_statuses' => [
         'active' => 'Active (Occupied)',
         'ended'  => 'Ended',
@@ -279,5 +322,35 @@ return [
         'photo_max_kb'    => 5120,
         'video_max_kb'    => 38912, // keep below PHP post_max_size (40M in XAMPP)
         'document_max_kb' => 10240,
+    ],
+    /*
+    |--------------------------------------------------------------------------
+    | Unique ids (never a numeric id in a URL, link, form value or JSON)
+    |--------------------------------------------------------------------------
+    | Request fields that carry a record key. Forms and links send the record's unique_id;
+    | App\Http\Middleware\ResolveUniqueIds turns it into the numeric id for the controller.
+    | A new foreign-key field must be added here (and its <option value> must be the unique_id).
+    */
+    'uid_fields' => [
+        'property_id' => \App\Models\Property::class,
+        'client_id' => \App\Models\Client::class,
+        'requirement_id' => \App\Models\Requirement::class,
+        'lead_id' => \App\Models\Lead::class,
+        'booking_id' => \App\Models\Booking::class,
+        'rental_id' => \App\Models\Rental::class,
+        'backup_id' => \App\Models\Backup::class,
+        'building_id' => \App\Models\Building::class,
+        'unit_id' => \App\Models\BuildingUnit::class,
+        'tenant_id' => \App\Models\Tenant::class,
+        'lease_id' => \App\Models\Lease::class,
+        'user_id' => \App\Models\User::class,
+        'assigned_to' => \App\Models\User::class,
+        'received_by' => \App\Models\User::class,
+        'collected_by' => \App\Models\User::class,
+        'staff' => \App\Models\User::class,
+    ],
+    // the same field name meaning another table on some routes (route name pattern => fields)
+    'uid_route_fields' => [
+        'admin.rentals.*' => ['tenant_id' => \App\Models\Client::class],
     ],
 ];

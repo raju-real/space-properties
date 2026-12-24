@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Cache;
 
 class Setting extends Model
 {
+    use \App\Models\Concerns\HasUniqueId; // settings are cached as a whole in crm_settings, not through the query cache
+
     protected $fillable = ['key', 'value'];
 
     public const DEFAULTS = [

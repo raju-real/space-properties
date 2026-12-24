@@ -13,7 +13,7 @@
 <form class="filter-bar" method="GET" data-auto-filter>
     <div class="row g-2 align-items-end">
         <div class="col-12 col-lg-3"><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Search description...') }}"></div>
-        <div class="col-6 col-md-3 col-lg"><select name="user_id" class="form-select"><option value="">{{ __('All staff') }}</option>@foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('user_id') == $s->id)>{{ $s->name }}</option>@endforeach</select></div>
+        <div class="col-6 col-md-3 col-lg"><select name="user_id" class="form-select"><option value="">{{ __('All staff') }}</option>@foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('user_id') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><select name="action" class="form-select"><option value="">{{ __('All actions') }}</option>@foreach($actions as $a)<option value="{{ $a }}" @selected(request('action') === $a)>{{ __(ucfirst(str_replace('_', ' ', $a))) }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><select name="subject_type" class="form-select"><option value="">{{ __('All records') }}</option>@foreach($types as $t)<option value="{{ $t }}" @selected(request('subject_type') === $t)>{{ class_basename($t) }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
@@ -33,7 +33,7 @@
                     <td class="td-main text-nowrap small">{{ dt($log->created_at, true) }}</td>
                     <td data-label="{{ __('Staff') }}">{{ optional($log->user)->name ?? __('System') }}</td>
                     <td data-label="{{ __('Action') }}"><span class="badge badge-soft-{{ $col }}">{{ __(ucfirst(str_replace('_', ' ', $log->action))) }}</span></td>
-                    <td data-label="{{ __('Record') }}" class="small">{{ $log->subject_type ? class_basename($log->subject_type) . ' #' . $log->subject_id : '-' }}</td>
+                    <td data-label="{{ __('Record') }}" class="small">{{ $log->subject_type ? class_basename($log->subject_type) : '-' }}</td>
                     <td data-label="{{ __('Description') }}">{{ $log->description }}
                         @if($log->changes)
                             <details class="small text-muted"><summary>{{ __('Changes') }}</summary>

@@ -46,7 +46,7 @@ class ClientController extends Controller
         if (! $request->boolean('confirm_duplicate')) {
             $dupes = Client::findDuplicates($data['mobile'], $data['whatsapp'] ?? null);
             if ($dupes->isNotEmpty()) {
-                return back()->withInput()->with('duplicates', $dupes);
+                return back()->withInput(uid_original_input())->with('duplicates', $dupes);
             }
         }
 
@@ -107,8 +107,8 @@ class ClientController extends Controller
     {
         return $this->clean($request->validate([
             'name' => 'required|string|max:255',
-            'mobile' => 'required|string|max:20',
-            'whatsapp' => 'nullable|string|max:20',
+            'mobile' => 'required|string|max:20|regex:/^[0-9+\-\s]{6,20}$/',
+            'whatsapp' => 'nullable|string|max:20|regex:/^[0-9+\-\s]{6,20}$/',
             'email' => 'nullable|email|max:255',
             'type' => ['required', Rule::in(array_keys(config('crm.client_types')))],
             'budget_min' => 'nullable|numeric|min:0',

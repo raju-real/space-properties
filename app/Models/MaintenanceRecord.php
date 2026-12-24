@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MaintenanceRecord extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     use SoftDeletes, LogsActivity, Labels;
 
     protected $fillable = ['property_id', 'rental_id', 'date', 'title', 'description', 'cost', 'vendor', 'status', 'created_by'];

@@ -73,6 +73,10 @@
     @include('admin.calendar._dashboard')
 @endif
 
+@if($buildingStats)
+    @include('admin.buildings._dashboard')
+@endif
+
 <div class="row g-3">
     <div class="col-xl-8">
         <div class="card h-100">
@@ -108,7 +112,7 @@
                         <span class="icon ic-{{ $f->isOverdue() ? 'red' : 'gold' }} rounded-3 d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px"><i class="bi bi-{{ $f->method === 'whatsapp' ? 'whatsapp' : ($f->method === 'meeting' ? 'people' : 'telephone') }}"></i></span>
                         <div class="flex-grow-1 min-w-0">
                             <div class="d-flex justify-content-between gap-2">
-                                <a href="{{ route('admin.clients.show', $f->client_id) }}" class="fw-600 text-truncate">{{ optional($f->client)->name }}</a>
+                                <a href="{{ route('admin.clients.show', $f->client) }}" class="fw-600 text-truncate">{{ optional($f->client)->name }}</a>
                                 <span class="small {{ $f->isOverdue() ? 'text-danger fw-600' : 'text-muted' }} text-nowrap">{{ $f->follow_up_at->format('d M, h:i A') }}</span>
                             </div>
                             <div class="small text-muted text-truncate">{{ $f->note }}</div>

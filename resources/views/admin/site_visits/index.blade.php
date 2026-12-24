@@ -11,7 +11,7 @@
 </div>
 
 <div class="status-tabs">
-    @php $q = request()->except(['tab', 'page']); @endphp
+    @php $q = uid_except(['tab', 'page']); @endphp
     @foreach(['upcoming' => __('Upcoming'), 'today' => __('Today'), 'past' => __('Past'), 'all' => __('All')] as $k => $l)
         <a href="{{ route('admin.site-visits.index', $q + ['tab' => $k]) }}" class="{{ $tab === $k ? 'active' : '' }}">{{ $l }}</a>
     @endforeach
@@ -28,7 +28,7 @@
         @if(auth()->user()->seesAllRecords())
         <div class="col-6 col-md-3 col-lg">
             <select name="assigned_to" class="form-select"><option value="">{{ __('All staff') }}</option>
-                @foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('assigned_to') == $s->id)>{{ $s->name }}</option>@endforeach</select>
+                @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
         <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
@@ -45,8 +45,8 @@
             @forelse($visits as $v)
                 <tr>
                     <td class="td-main text-nowrap"><span class="fw-600">{{ $v->visit_at->format('d M Y') }}</span> <span class="cell-sub">{{ $v->visit_at->format('h:i A') }}</span></td>
-                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $v->client_id) }}" class="fw-600">{{ optional($v->client)->name }}</a><div class="cell-sub">{{ optional($v->client)->mobile }}</div></td>
-                    <td data-label="{{ __('Property') }}"><a href="{{ route('admin.properties.show', $v->property_id) }}">{{ optional($v->property)->code }}</a><div class="cell-sub">{{ \Illuminate\Support\Str::limit(optional($v->property)->title, 30) }} · {{ optional($v->property)->location }}</div></td>
+                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $v->client) }}" class="fw-600">{{ optional($v->client)->name }}</a><div class="cell-sub">{{ optional($v->client)->mobile }}</div></td>
+                    <td data-label="{{ __('Property') }}"><a href="{{ route('admin.properties.show', $v->property) }}">{{ optional($v->property)->code }}</a><div class="cell-sub">{{ \Illuminate\Support\Str::limit(optional($v->property)->title, 30) }} · {{ optional($v->property)->location }}</div></td>
                     <td data-label="{{ __('Staff') }}" class="small">{{ optional($v->assignee)->name }}</td>
                     <td data-label="{{ __('Status') }}">{!! badge($v->status, $v->statusLabel()) !!}</td>
                     <td data-label="{{ __('Feedback') }}" class="small" style="max-width:260px">{{ $v->feedback }}@if($v->next_action)<div class="text-primary"><i class="bi bi-arrow-right-circle"></i> {{ $v->next_action }}</div>@endif</td>

@@ -16,6 +16,11 @@
         $val = \Illuminate\Support\Carbon::parse($val)->format('Y-m-d\TH:i');
     }
     if (in_array($type, ['number', 'money']) && is_numeric($val)) $val = num($val);
+    // record-key fields (client_id, assigned_to...): the browser only ever sees unique ids
+    if ($type === 'select' && ($uidClass = uid_fields()[$dotName] ?? null)) {
+        if (is_numeric($val)) $val = uid_of($uidClass, $val);
+        $options = collect($options ?? [])->mapWithKeys(fn ($label, $k) => [is_numeric($k) ? uid_of($uidClass, $k) : $k => $label])->all();
+    }
     $required = $required ?? false;
     $invalid = $errors->has($dotName) ? ' is-invalid' : '';
     $plainLabel = trim(strip_tags((string) ($label ?? '')));
@@ -46,7 +51,9 @@
             <span class="input-group-text">{{ config('crm.currency') }}</span>@endif
         <input type="{{ ['money' => 'number', 'datetime' => 'datetime-local'][$type] ?? $type }}" name="{{ $name }}" id="{{ $id }}" value="{{ $type === 'password' ? '' : $val }}"
                class="form-control{{ $invalid }}" placeholder="{{ $placeholder }}"
-               @if(in_array($type, ['number', 'money'])) step="{{ $step ?? 'any' }}" min="{{ $min ?? 0 }}" @endif
+               @if(in_array($type, ['number', 'money'])) step="{{ $step ?? 'any' }}" min="{{ $min ?? 0 }}" @if(isset($max)) max="{{ $max }}" @endif @endif
+               @if($type === 'tel' && ($pattern ?? true) !== false && ! str_contains($attrs ?? '', 'pattern=')) pattern="[0-9+\-\s]{6,20}" maxlength="20" inputmode="tel" @endif
+               @if(in_array($type, ['text', 'email']) && ! str_contains($attrs ?? '', 'maxlength=')) maxlength="255" @endif
                @if($required) required @endif {!! $attrs ?? '' !!}>
         @if($type === 'money')</div>@endif
     @endif

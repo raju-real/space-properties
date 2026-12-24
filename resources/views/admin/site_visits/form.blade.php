@@ -6,14 +6,14 @@
 <div class="page-head">
     <div>
         <h1>{{ $editing ? __('Update Site Visit') : __('Book Site Visit') }}</h1>
-        <div class="crumbs"><a href="{{ route('admin.site-visits.index') }}">{{ __('Site Visits') }}</a> / {{ $editing ? '#' . $visit->id : __('New') }}</div>
+        <div class="crumbs"><a href="{{ route('admin.site-visits.index') }}">{{ __('Site Visits') }}</a> / {{ $editing ? __('Edit') : __('New') }}</div>
     </div>
 </div>
 
 <form method="POST" action="{{ $editing ? route('admin.site-visits.update', $visit) : route('admin.site-visits.store') }}">
     @csrf
     @if($editing) @method('PUT') @endif
-    <input type="hidden" name="lead_id" value="{{ old('lead_id', $visit->lead_id) }}">
+    <input type="hidden" name="lead_id" value="{{ old('lead_id', uid_of(\App\Models\Lead::class, $visit->lead_id)) }}">
     <div class="card" style="max-width:900px">
         <div class="card-body">
             <div class="row g-3">

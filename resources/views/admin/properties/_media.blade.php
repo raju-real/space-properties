@@ -11,7 +11,7 @@
                 <span class="small text-muted">{{ __('Drag photos to change the order (or use the arrows). The first photo is the cover.') }}</span></div>
             <div class="mm-grid">
                 @foreach($property->photos as $ph)
-                    <div class="mm-item {{ $loop->first ? 'is-cover' : '' }}" data-id="{{ $ph->id }}" data-update="{{ route('admin.media.update', $ph) }}" data-delete="{{ route('admin.media.destroy', $ph) }}">
+                    <div class="mm-item {{ $loop->first ? 'is-cover' : '' }}" data-id="{{ $ph->unique_id }}" data-update="{{ route('admin.media.update', $ph) }}" data-delete="{{ route('admin.media.destroy', $ph) }}">
                         <a href="{{ $ph->url() }}" target="_blank" class="mm-thumb"><img src="{{ $ph->url() }}" alt="" loading="lazy"></a>
                         <span class="mm-cover-badge"><i class="bi bi-star-fill me-1"></i>{{ __('Cover') }}</span>
                         <span class="mm-drag" data-drag-handle title="{{ __('Drag to move') }}"><i class="bi bi-arrows-move"></i></span>
@@ -35,7 +35,7 @@
             <div class="mm-grid mm-videos">
                 @foreach($property->videos as $vd)
                     @php $kind = $vd->videoKind(); @endphp
-                    <div class="mm-item" data-id="{{ $vd->id }}" data-update="{{ route('admin.media.update', $vd) }}" data-delete="{{ route('admin.media.destroy', $vd) }}">
+                    <div class="mm-item" data-id="{{ $vd->unique_id }}" data-update="{{ route('admin.media.update', $vd) }}" data-delete="{{ route('admin.media.destroy', $vd) }}">
                         <div class="mm-thumb mm-video">
                             @if($kind === 'file')
                                 <video src="{{ $vd->url() }}" controls preload="metadata"></video>

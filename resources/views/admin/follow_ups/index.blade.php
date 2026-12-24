@@ -11,7 +11,7 @@
 </div>
 
 <div class="status-tabs">
-    @php $q = request()->except(['tab', 'page']); @endphp
+    @php $q = uid_except(['tab', 'page']); @endphp
     <a href="{{ route('admin.follow-ups.index', $q + ['tab' => 'today']) }}" class="{{ $tab === 'today' ? 'active' : '' }}"><i class="bi bi-calendar-day me-1"></i>{{ __('Today') }}<span class="count">{{ $counts['today'] }}</span></a>
     <a href="{{ route('admin.follow-ups.index', $q + ['tab' => 'overdue']) }}" class="{{ $tab === 'overdue' ? 'active' : '' }}"><i class="bi bi-exclamation-triangle me-1 text-danger"></i>{{ __('Overdue / Pending') }}<span class="count">{{ $counts['overdue'] }}</span></a>
     <a href="{{ route('admin.follow-ups.index', $q + ['tab' => 'upcoming']) }}" class="{{ $tab === 'upcoming' ? 'active' : '' }}"><i class="bi bi-calendar-week me-1"></i>{{ __('Upcoming') }}<span class="count">{{ $counts['upcoming'] }}</span></a>
@@ -30,7 +30,7 @@
         @if(auth()->user()->seesAllRecords())
         <div class="col-6 col-md-3 col-lg">
             <select name="assigned_to" class="form-select"><option value="">{{ __('All staff') }}</option>
-                @foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('assigned_to') == $s->id)>{{ $s->name }}</option>@endforeach</select>
+                @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
         <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
@@ -54,15 +54,15 @@
                         <div class="small"><i class="bi bi-{{ ['call' => 'telephone', 'whatsapp' => 'whatsapp text-success', 'meeting' => 'people', 'sms' => 'chat-dots', 'email' => 'envelope', 'visit' => 'geo-alt'][$f->method] ?? 'telephone' }}"></i> {{ $f->methodLabel() }}</div>
                     </td>
                     <td data-label="{{ __('Client') }}">
-                        <a href="{{ route('admin.clients.show', $f->client_id) }}" class="fw-600">{{ optional($f->client)->name }}</a>
+                        <a href="{{ route('admin.clients.show', $f->client) }}" class="fw-600">{{ optional($f->client)->name }}</a>
                         <div class="cell-sub">
                             <a href="tel:{{ optional($f->client)->mobile }}">{{ optional($f->client)->mobile }}</a>
                             @if(optional($f->client)->whatsappLink())<a href="{{ $f->client->whatsappLink() }}" target="_blank" class="text-success ms-1"><i class="bi bi-whatsapp"></i></a>@endif
                         </div>
                     </td>
                     <td data-label="{{ __('About') }}" class="small">
-                        @if($f->requirement)<a href="{{ route('admin.requirements.show', $f->requirement_id) }}" class="code-pill">{{ $f->requirement->code }}</a>@endif
-                        @if($f->lead)<a href="{{ route('admin.leads.show', $f->lead_id) }}" class="code-pill">{{ $f->lead->code }}</a>@endif
+                        @if($f->requirement)<a href="{{ route('admin.requirements.show', $f->requirement) }}" class="code-pill">{{ $f->requirement->code }}</a>@endif
+                        @if($f->lead)<a href="{{ route('admin.leads.show', $f->lead) }}" class="code-pill">{{ $f->lead->code }}</a>@endif
                         @if($f->property)<div class="text-muted">{{ $f->property->code }} · {{ \Illuminate\Support\Str::limit($f->property->title, 25) }}</div>@endif
                     </td>
                     <td data-label="{{ __('Note') }}" class="small" style="max-width:280px">
@@ -73,7 +73,7 @@
                     <td data-label="{{ __('Status') }}">{!! badge($f->isOverdue() ? 'due' : $f->status, $f->isOverdue() ? __('Overdue') : $f->statusLabel()) !!}</td>
                     <td class="td-actions text-end text-nowrap">
                         @if($f->status === 'pending')
-                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#done{{ $f->id }}"><i class="bi bi-check2"></i> {{ __('Done') }}</button>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#done{{ $f->unique_id }}"><i class="bi bi-check2"></i> {{ __('Done') }}</button>
                         @endif
                         <a href="{{ route('admin.follow-ups.edit', $f) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.follow-ups.destroy', $f)])
@@ -90,7 +90,7 @@
 
 {{-- Complete follow-up modals --}}
 @foreach($followUps->where('status', 'pending') as $f)
-    <div class="modal fade" id="done{{ $f->id }}" tabindex="-1">
+    <div class="modal fade" id="done{{ $f->unique_id }}" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <form method="POST" action="{{ route('admin.follow-ups.complete', $f) }}" class="modal-content">
                 @csrf @method('PATCH')

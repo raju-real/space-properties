@@ -18,6 +18,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useBootstrapFive();
+        // page links keep the filters as sent (unique ids, not the numeric ids the middleware resolved)
+        Paginator::queryStringResolver(fn () => uid_query());
+
+        // short names stored in documents.documentable_type (tenant, lease, building)
+        \Illuminate\Database\Eloquent\Relations\Relation::morphMap(\App\Models\Document::OWNERS);
 
         // Model cache: refresh a table's cached queries whenever one of its records changes
         foreach (glob(app_path('Models/*.php')) as $file) {
@@ -39,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             if (! $user) return;
             $view->with('alertFollowUps', FollowUp::query()->visibleTo($user)
-                ->with('client:id,name,mobile')
+                ->with('client:id,unique_id,name,mobile')
                 ->pending()->where('follow_up_at', '<=', now()->endOfDay())
                 ->orderBy('follow_up_at')->limit(8)->get());
             $view->with('alertFollowUpCount', FollowUp::query()->visibleTo($user)

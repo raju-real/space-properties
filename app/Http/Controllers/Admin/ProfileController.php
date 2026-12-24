@@ -19,7 +19,7 @@ class ProfileController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:20|regex:/^[0-9+\-\s]{6,20}$/',
             'email' => 'nullable|email|max:255|unique:users,email,' . $user->id,
             'current_password' => 'nullable|required_with:password|current_password',
             'password' => ['nullable', 'confirmed', Password::min(6)],

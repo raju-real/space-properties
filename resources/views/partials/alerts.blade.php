@@ -18,7 +18,7 @@
         <div class="fw-600 mb-1"><i class="bi bi-people me-1"></i>{{ __('Duplicate client detected! These clients already use this mobile / WhatsApp number:') }}</div>
         <ul class="mb-2">
             @foreach(session('duplicates') as $d)
-                <li><a href="{{ route('admin.clients.show', $d->id) }}" target="_blank" class="fw-600">{{ $d->code }} – {{ $d->name }}</a> ({{ $d->mobile }})</li>
+                <li><a href="{{ route('admin.clients.show', $d) }}" target="_blank" class="fw-600">{{ $d->code }} – {{ $d->name }}</a> ({{ $d->mobile }})</li>
             @endforeach
         </ul>
         <div class="small">{{ __('Open the existing client instead, or tick "Save anyway" below to create a new client.') }}</div>

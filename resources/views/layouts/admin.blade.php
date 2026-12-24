@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2-bootstrap-5-theme.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=11">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=13">
     @stack('styles')
 </head>
 <body class="{{ optional(auth()->user())->sidebar_collapsed ? 'sidebar-collapsed' : '' }}">
@@ -63,6 +63,16 @@
             ['route' => 'admin.rentals.index', 'label' => __('Rental Agreements'), 'icon' => 'bi-file-earmark-text', 'module' => 'rentals', 'match' => 'admin.rentals.*', 'query' => ['tab' => [null, 'rentals']]],
             ['route' => 'admin.rentals.index', 'params' => ['tab' => 'properties'], 'label' => __('Rental Properties'), 'icon' => 'bi-house-check', 'module' => 'rentals', 'match' => 'admin.rentals.index', 'query' => ['tab' => ['properties']]],
             ['route' => 'admin.maintenance.index', 'label' => __('Maintenance'), 'icon' => 'bi-tools', 'module' => 'rentals', 'match' => 'admin.maintenance.*'],
+        ]],
+        ['label' => __('Building Management'), 'icon' => 'bi-building', 'children' => [
+            ['route' => 'admin.buildings.index', 'label' => __('Buildings'), 'icon' => 'bi-buildings', 'module' => 'buildings', 'match' => ['admin.buildings.*']],
+            ['route' => 'admin.units.index', 'label' => __('Units'), 'icon' => 'bi-door-open', 'module' => 'buildings', 'match' => 'admin.units.*'],
+            ['route' => 'admin.tenants.index', 'label' => __('Tenants'), 'icon' => 'bi-person-vcard', 'module' => 'buildings', 'match' => 'admin.tenants.*'],
+            ['route' => 'admin.leases.index', 'label' => __('Rent Agreements'), 'icon' => 'bi-file-earmark-text', 'module' => 'buildings', 'match' => 'admin.leases.*'],
+            ['route' => 'admin.collection.index', 'label' => __('Monthly Collection'), 'icon' => 'bi-cash-coin', 'module' => 'buildings', 'match' => ['admin.collection.*', 'admin.bills.*']],
+            ['route' => 'admin.building-reports.dues', 'label' => __('Due Report'), 'icon' => 'bi-exclamation-diamond', 'module' => 'buildings', 'match' => 'admin.building-reports.dues'],
+            ['route' => 'admin.building-reports.collections', 'label' => __('Collection Report'), 'icon' => 'bi-journal-check', 'module' => 'buildings', 'match' => 'admin.building-reports.collections'],
+            ['route' => 'admin.options.index', 'params' => ['list' => 'building_charges'], 'label' => __('Charge Types'), 'icon' => 'bi-list-check', 'module' => 'settings', 'match' => 'admin.options.*', 'query' => ['list' => ['building_charges']]],
         ]],
         ['label' => __('Reports'), 'icon' => 'bi-bar-chart-line', 'route' => 'admin.reports.index', 'module' => 'reports', 'match' => 'admin.reports.*'],
         ['label' => __('Staff & Security'), 'icon' => 'bi-person-badge', 'children' => [
@@ -333,7 +343,7 @@
     window.SPM_LANG = {!! json_encode([
         'active' => __('Active'), 'inactive' => __('Inactive'), 'search' => __('Type to search...'),
         'dupFound' => __('Possible duplicate client:'), 'lostReason' => __('Reason for losing this lead?'),
-        'locale' => app()->getLocale(), 'select' => __('-- Select --'), 'more' => __('Show more'), 'saving' => __('Saving...'), 'required' => __('This field is required.'), 'qaAdded' => __('Added and selected.'), 'qaExisting' => __('This option already exists; it has been selected.'), 'pickDate' => __('Select date'), 'time' => __('Time'), 'paragraph' => __('Paragraph'), 'heading' => __('Heading'), 'subHeading' => __('Sub heading'),
+        'locale' => app()->getLocale(), 'select' => __('-- Select --'), 'more' => __('Show more'), 'saving' => __('Saving...'), 'currency' => config('crm.currency'), 'required' => __('This field is required.'), 'qaAdded' => __('Added and selected.'), 'qaExisting' => __('This option already exists; it has been selected.'), 'pickDate' => __('Select date'), 'time' => __('Time'), 'paragraph' => __('Paragraph'), 'heading' => __('Heading'), 'subHeading' => __('Sub heading'),
         'editorUrl' => asset('assets/vendor/ckeditor5/ckeditor.js'), 'editorLangUrl' => asset('assets/vendor/ckeditor5/translations/bn.js'),
     ]) !!};
 </script>
@@ -346,7 +356,8 @@
 <script src="{{ asset('assets/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.bn.min.js') }}"></script>
 @endif
 @stack('scripts-before')
-<script src="{{ asset('assets/js/app.js') }}?v=7"></script>
+<script src="{{ asset('assets/js/app.js') }}?v=10"></script>
+@include('partials.form-scripts')
 @stack('scripts')
 </body>
 </html>

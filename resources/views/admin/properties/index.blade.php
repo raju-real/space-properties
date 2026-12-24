@@ -9,15 +9,15 @@
     </div>
     <div class="d-flex gap-2">
         <div class="btn-group">
-            <a href="{{ request()->fullUrlWithQuery(['view' => 'table']) }}" class="btn btn-light {{ $view === 'table' ? 'active' : '' }}" title="{{ __('Table view') }}"><i class="bi bi-list-ul"></i></a>
-            <a href="{{ request()->fullUrlWithQuery(['view' => 'grid']) }}" class="btn btn-light {{ $view === 'grid' ? 'active' : '' }}" title="{{ __('Website view') }}"><i class="bi bi-grid-3x2-gap"></i></a>
+            <a href="{{ uid_url_with(['view' => 'table']) }}" class="btn btn-light {{ $view === 'table' ? 'active' : '' }}" title="{{ __('Table view') }}"><i class="bi bi-list-ul"></i></a>
+            <a href="{{ uid_url_with(['view' => 'grid']) }}" class="btn btn-light {{ $view === 'grid' ? 'active' : '' }}" title="{{ __('Website view') }}"><i class="bi bi-grid-3x2-gap"></i></a>
         </div>
         <a href="{{ route('admin.properties.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ __('Add Property') }}</a>
     </div>
 </div>
 
 <div class="status-tabs">
-    @php $q = request()->except(['status', 'active', 'page']); @endphp
+    @php $q = uid_except(['status', 'active', 'page']); @endphp
     <a href="{{ route('admin.properties.index', $q) }}" class="{{ ! request('status') && ! request()->filled('active') ? 'active' : '' }}">{{ __('All') }}<span class="count">{{ $counts['all'] }}</span></a>
     @foreach(config('crm.property_statuses') as $key => $label)
         <a href="{{ route('admin.properties.index', $q + ['status' => $key]) }}" class="{{ request('status') === $key ? 'active' : '' }}">{{ __($label) }}<span class="count">{{ $counts[$key] ?? 0 }}</span></a>
@@ -47,7 +47,7 @@
         </div>
         <div class="col-6 col-md-3 col-lg">
             <select name="assigned_to" class="form-select"><option value="">{{ __('All staff') }}</option>
-                @foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('assigned_to') == $s->id)>{{ $s->name }}</option>@endforeach</select>
+                @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         <div class="col-6 col-md-3 col-lg"><input type="number" name="price_min" value="{{ request('price_min') }}" class="form-control" placeholder="{{ __('Min price') }}"></div>
         <div class="col-6 col-md-3 col-lg"><input type="number" name="price_max" value="{{ request('price_max') }}" class="form-control" placeholder="{{ __('Max price') }}"></div>
@@ -79,8 +79,8 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="form-check form-switch m-0">
-                                <input class="form-check-input" type="checkbox" role="switch" data-toggle-active="{{ route('admin.properties.toggle', $p) }}" @checked($p->is_active) id="ga{{ $p->id }}">
-                                <label class="form-check-label small" for="ga{{ $p->id }}">{{ $p->is_active ? __('Active') : __('Inactive') }}</label>
+                                <input class="form-check-input" type="checkbox" role="switch" data-toggle-active="{{ route('admin.properties.toggle', $p) }}" @checked($p->is_active) id="ga{{ $p->unique_id }}">
+                                <label class="form-check-label small" for="ga{{ $p->unique_id }}">{{ $p->is_active ? __('Active') : __('Inactive') }}</label>
                             </div>
                             <a href="{{ route('admin.properties.edit', $p) }}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a>
                         </div>
@@ -129,7 +129,7 @@
                         <td data-label="{{ __('Size') }}" class="text-nowrap">{{ $p->sizeLabel() }}</td>
                         <td data-label="{{ __('Price') }}" class="text-nowrap fw-600">{{ $p->price ? money($p->price) : '-' }}</td>
                         <td data-label="{{ __('Owner') }}"><div>{{ $p->owner_name }}</div><div class="cell-sub">{{ $p->owner_mobile }}</div></td>
-                        <td data-label="{{ __('Inquiries') }}"><a href="{{ route('admin.inquiries.index', ['property_id' => $p->id]) }}" class="badge badge-soft-primary">{{ $p->inquiries_count }}</a></td>
+                        <td data-label="{{ __('Inquiries') }}"><a href="{{ route('admin.inquiries.index', ['property_id' => $p->unique_id]) }}" class="badge badge-soft-primary">{{ $p->inquiries_count }}</a></td>
                         <td data-label="{{ __('Status') }}">
                             <select class="form-select form-select-sm" data-quick-status="{{ route('admin.properties.status', $p) }}">
                                 @foreach(opts('property_statuses') as $k => $l)<option value="{{ $k }}" @selected($p->status === $k)>{{ $l }}</option>@endforeach

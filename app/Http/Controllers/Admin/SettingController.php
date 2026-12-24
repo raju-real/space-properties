@@ -80,7 +80,7 @@ class SettingController extends Controller
             }
         }
         if ($data['hero_bg_type'] !== 'default' && ! setting($data['hero_bg_type'] === 'image' ? 'hero_image' : 'hero_video')) {
-            return back()->withInput()->with('error', __('Please upload the header :type first.', ['type' => $data['hero_bg_type'] === 'image' ? __('image') : __('video')]))->withFragment('website');
+            return back()->withInput(uid_original_input())->with('error', __('Please upload the header :type first.', ['type' => $data['hero_bg_type'] === 'image' ? __('image') : __('video')]))->withFragment('website');
         }
         foreach (collect($data)->except(['hero_image', 'hero_video']) as $key => $value) {
             Setting::put($key, $value ?? '');

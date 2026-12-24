@@ -24,7 +24,7 @@
         @if(auth()->user()->seesAllRecords())
         <div class="col-6 col-md-3 col-lg">
             <select name="assigned_to" class="form-select"><option value="">{{ __('All staff') }}</option>
-                @foreach($staff as $s)<option value="{{ $s->id }}" @selected(request('assigned_to') == $s->id)>{{ $s->name }}</option>@endforeach</select>
+                @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
         <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control" title="{{ __('Registered from') }}"></div>
@@ -69,7 +69,7 @@
                     <td data-label="{{ __('Assigned') }}" class="small">{{ optional($c->assignee)->name }}</td>
                     <td data-label="{{ __('Registered') }}" class="small text-nowrap">{{ dt($c->registered_at) }}</td>
                     <td class="td-actions text-end text-nowrap">
-                        <a href="{{ route('admin.requirements.create', ['client_id' => $c->id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Add requirement') }}" data-bs-toggle="tooltip"><i class="bi bi-plus-square"></i></a>
+                        <a href="{{ route('admin.requirements.create', ['client_id' => $c->unique_id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Add requirement') }}" data-bs-toggle="tooltip"><i class="bi bi-plus-square"></i></a>
                         <a href="{{ route('admin.clients.edit', $c) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Edit') }}"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.clients.destroy', $c)])
                     </td>

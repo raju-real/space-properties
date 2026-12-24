@@ -89,6 +89,27 @@ Go to **Site Visits → Book Site Visit** and enter the client, property, date a
 3. Record **Maintenance** work on the rental or property.
 4. Click **End rental** when the tenant leaves. The property becomes vacant again.
 
+## 7b. Building Management (flats, shops and offices of a building)
+
+Use this for a whole building with many units, each with its own rent and bills. (**Rentals** above is for renting out a single CRM property.)
+
+1. **Add the building:** go to **Building Management → Buildings → Add Building**. Enter the name, location, owner, caretaker and the **rent due day**. If the building is already a property in the CRM, open that property and choose **Quick actions → Manage as building**. The details are filled in for you.
+2. **Add the units:** open the building and click **Add Units**. Type the unit name, for example `2A`. To add several units with the same rent, type `2A, 2B, 3A, 3B`. Enter the **House Rent**, **Service Charge**, **Gas**, **Electricity**, **Water** and so on. The **Total monthly rent** adds itself up. You can also type a different total, for example after a discount; it then shows **Changed by hand**, and the calculator button adds the charges up again. The Admin can add more charge types in **Building Management → Charge Types**.
+3. **Add the tenant:** go to **Tenants → Add Tenant**. Enter the name, mobile, NID, addresses, family members and an **emergency contact**. Under **Documents**, choose a title (NID card, photo, police verification...) and a file. Click **Add more** for each extra document. Documents are private: only staff with Building Management access can open them.
+4. **Make the rent agreement:** on the building page, click **Rent out** on a vacant unit (or go to **Rent Agreements → New Agreement**). Choose the tenant; you can also add a new one from there. The unit's rent and charges are filled in, and you can change them for this tenant. Enter the start and end dates, the security deposit, the advance and the notice period. The agreement terms come from the template (**Rent Agreements → Agreement template**). Words in `[brackets]` are filled in when you print. Tick **Create this month's bill now** if the tenant pays this month. The unit becomes **Occupied**.
+5. **Every month, in Monthly Collection:**
+   - Pick the month. If agreements have no bill yet, click **Create bills for <month>**. One bill is made for each running agreement.
+   - Change this month's electricity, gas or water with the ✏️ button. Write the meter reading in the note.
+   - Click **Collect** when the tenant pays. The amount pays the **oldest unpaid month first**, so a tenant who also owes earlier months clears those first. Part payments are allowed.
+   - Each payment makes one **money receipt** (MR-000001...). Print it right away, or later from the agreement page.
+   - 🖨 prints the bill with any earlier dues. The WhatsApp button sends a payment reminder.
+6. **Reports:**
+   - **Due Report** shows who owes what, up to a month, with the unpaid months. Filter for "3 months or more" to find the worst cases.
+   - **Collection Report** shows the money received in a date range, by method (cash, bKash...) and by building.
+   - Both reports can be printed or saved as Excel (CSV).
+7. **When a tenant leaves:** open the agreement and click **End agreement**. The unit becomes vacant. Unpaid bills stay in the Due Report until they are collected.
+
+A wrong money receipt can be deleted (Admin or Manager only). The months it paid become due again. An agreement that has received money cannot be deleted. End it instead.
 ## 8. Accounts & reports
 
 - **Accounts:** shows company income, commission, dues, expenses and net profit for the selected period. Enter expenses under **Expenses**.

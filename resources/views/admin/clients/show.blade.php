@@ -46,10 +46,10 @@
         <div class="card mb-3">
             <div class="card-header"><span class="title"><i class="bi bi-lightning"></i>{{ __('Quick actions') }}</span></div>
             <div class="card-body d-grid gap-2">
-                @if($u->canAccess('requirements'))<a href="{{ route('admin.requirements.create', ['client_id' => $client->id]) }}" class="btn btn-gold"><i class="bi bi-whatsapp me-1"></i>{{ __('Add Requirement') }}</a>@endif
-                @if($u->canAccess('inquiries'))<a href="{{ route('admin.inquiries.create', ['client_id' => $client->id]) }}" class="btn btn-outline-primary"><i class="bi bi-telephone-inbound me-1"></i>{{ __('Log property inquiry') }}</a>@endif
-                @if($u->canAccess('site_visits'))<a href="{{ route('admin.site-visits.create', ['client_id' => $client->id]) }}" class="btn btn-outline-primary"><i class="bi bi-geo-alt me-1"></i>{{ __('Book site visit') }}</a>@endif
-                @if($u->canAccess('bookings'))<a href="{{ route('admin.bookings.create', ['client_id' => $client->id]) }}" class="btn btn-outline-primary"><i class="bi bi-journal-check me-1"></i>{{ __('New booking') }}</a>@endif
+                @if($u->canAccess('requirements'))<a href="{{ route('admin.requirements.create', ['client_id' => $client->unique_id]) }}" class="btn btn-gold"><i class="bi bi-whatsapp me-1"></i>{{ __('Add Requirement') }}</a>@endif
+                @if($u->canAccess('inquiries'))<a href="{{ route('admin.inquiries.create', ['client_id' => $client->unique_id]) }}" class="btn btn-outline-primary"><i class="bi bi-telephone-inbound me-1"></i>{{ __('Log property inquiry') }}</a>@endif
+                @if($u->canAccess('site_visits'))<a href="{{ route('admin.site-visits.create', ['client_id' => $client->unique_id]) }}" class="btn btn-outline-primary"><i class="bi bi-geo-alt me-1"></i>{{ __('Book site visit') }}</a>@endif
+                @if($u->canAccess('bookings'))<a href="{{ route('admin.bookings.create', ['client_id' => $client->unique_id]) }}" class="btn btn-outline-primary"><i class="bi bi-journal-check me-1"></i>{{ __('New booking') }}</a>@endif
             </div>
         </div>
 
@@ -59,8 +59,8 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.follow-ups.store') }}" class="row g-2">
                     @csrf
-                    <input type="hidden" name="client_id" value="{{ $client->id }}">
-                    <input type="hidden" name="assigned_to" value="{{ $client->assigned_to ?? $u->id }}">
+                    <input type="hidden" name="client_id" value="{{ $client->unique_id }}">
+                    <input type="hidden" name="assigned_to" value="{{ uid_of(\App\Models\User::class, $client->assigned_to) ?? $u->unique_id }}">
                     <input type="hidden" name="return_to" value="{{ url()->current() }}#t-fu">
                     <div class="col-7"><input type="datetime-local" name="follow_up_at" class="form-control form-control-sm" value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}" required></div>
                     <div class="col-5"><select name="method" class="form-select form-select-sm">@foreach(opts('followup_methods') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
@@ -110,7 +110,7 @@
                         <tbody>
                         @forelse($client->inquiries as $i)
                             <tr>
-                                <td class="td-main"><a href="{{ route('admin.properties.show', $i->property_id) }}" class="fw-600">{{ optional($i->property)->title }}</a><div class="cell-sub">{{ optional($i->property)->code }} · {{ optional($i->property)->location }}</div></td>
+                                <td class="td-main"><a href="{{ route('admin.properties.show', $i->property) }}" class="fw-600">{{ optional($i->property)->title }}</a><div class="cell-sub">{{ optional($i->property)->code }} · {{ optional($i->property)->location }}</div></td>
                                 <td data-label="{{ __('Date') }}" class="text-nowrap">{{ dt($i->inquiry_at, true) }}</td>
                                 <td data-label="{{ __('Source') }}">{{ $i->sourceLabel() }}</td>
                                 <td data-label="{{ __('Received By') }}">{{ optional($i->receiver)->name }}</td>

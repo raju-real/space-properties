@@ -121,6 +121,36 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
     });
 
     // Staff
+    // Building Management: buildings, units, tenants, agreements, monthly collection, reports
+    Route::middleware('module:buildings')->group(function () {
+        Route::get('building-units', [Admin\BuildingUnitController::class, 'index'])->name('units.index');
+        Route::get('building-units/create', [Admin\BuildingUnitController::class, 'create'])->name('units.create');
+        Route::post('building-units', [Admin\BuildingUnitController::class, 'store'])->name('units.store');
+        Route::get('building-units/{unit}/edit', [Admin\BuildingUnitController::class, 'edit'])->name('units.edit');
+        Route::put('building-units/{unit}', [Admin\BuildingUnitController::class, 'update'])->name('units.update');
+        Route::delete('building-units/{unit}', [Admin\BuildingUnitController::class, 'destroy'])->name('units.destroy');
+        Route::resource('buildings', Admin\BuildingController::class);
+        Route::resource('tenants', Admin\TenantController::class);
+        Route::get('agreements/template', [Admin\LeaseController::class, 'template'])->name('leases.template');
+        Route::put('agreements/template', [Admin\LeaseController::class, 'saveTemplate'])->name('leases.template.save');
+        Route::patch('agreements/{lease}/end', [Admin\LeaseController::class, 'end'])->name('leases.end');
+        Route::get('agreements/{lease}/print', [Admin\LeaseController::class, 'print'])->name('leases.print');
+        Route::resource('agreements', Admin\LeaseController::class)->names('leases')->parameters(['agreements' => 'lease']);
+        Route::get('rent-collection', [Admin\RentCollectionController::class, 'index'])->name('collection.index');
+        Route::post('rent-collection/generate', [Admin\RentCollectionController::class, 'generate'])->name('collection.generate');
+        Route::post('rent-collection/collect', [Admin\RentCollectionController::class, 'collect'])->name('collection.collect');
+        Route::get('money-receipts/{receipt}', [Admin\RentCollectionController::class, 'receipt'])->name('collection.receipt');
+        Route::delete('money-receipts/{receipt}', [Admin\RentCollectionController::class, 'destroyReceipt'])->name('collection.receipt.destroy');
+        Route::put('unit-bills/{bill}', [Admin\RentCollectionController::class, 'updateBill'])->name('bills.update');
+        Route::delete('unit-bills/{bill}', [Admin\RentCollectionController::class, 'destroyBill'])->name('bills.destroy');
+        Route::get('unit-bills/{bill}/print', [Admin\RentCollectionController::class, 'printBill'])->name('bills.print');
+        Route::get('building-reports/dues', [Admin\BuildingReportController::class, 'dues'])->name('building-reports.dues');
+        Route::get('building-reports/collections', [Admin\BuildingReportController::class, 'collections'])->name('building-reports.collections');
+        Route::post('documents', [Admin\DocumentController::class, 'store'])->name('documents.store');
+        Route::get('documents/{document}', [Admin\DocumentController::class, 'download'])->name('documents.download');
+        Route::patch('documents/{document}', [Admin\DocumentController::class, 'update'])->name('documents.update');
+        Route::delete('documents/{document}', [Admin\DocumentController::class, 'destroy'])->name('documents.destroy');
+    });
     Route::middleware('module:staff')->group(function () {
         Route::patch('staff/{staff}/toggle', [Admin\StaffController::class, 'toggle'])->name('staff.toggle');
         Route::resource('staff', Admin\StaffController::class)->parameters(['staff' => 'staff']);

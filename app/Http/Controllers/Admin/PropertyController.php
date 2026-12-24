@@ -185,7 +185,7 @@ class PropertyController extends Controller
             }
         }
 
-        $order = PropertyMedia::where('property_id', $media->property_id)->where('type', $media->type)->orderBy('sort')->orderBy('id')->pluck('id');
+        $order = PropertyMedia::where('property_id', $media->property_id)->where('type', $media->type)->orderBy('sort')->orderBy('id')->pluck('unique_id');
 
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'order' => $order, 'message' => ! empty($data['move']) && $data['move'] === 'first' && $media->type === 'photo' ? __('Cover photo updated.') : __('Saved.')])
@@ -198,10 +198,12 @@ class PropertyController extends Controller
         $data = $request->validate([
             'type' => 'required|in:photo,video',
             'ids' => 'required|array|max:500',
-            'ids.*' => 'integer',
+            'ids.*' => ['string', 'regex:/^[a-z]{10}$/'],
         ]);
-        $ids = array_values(array_unique(array_map('intval', $data['ids'])));
-        $current = $property->media()->where('type', $data['type'])->pluck('id')->all();
+        // the page sends unique_ids; work with the numeric ids of this property's media
+        $map = $property->media()->where('type', $data['type'])->pluck('id', 'unique_id');
+        $ids = array_values(array_unique(array_map(fn ($u) => $map[$u] ?? 0, $data['ids'])));
+        $current = $map->values()->all();
         // must be exactly this property's photos (videos): nothing missing, nothing foreign
         if (count($ids) !== count($current) || array_diff($ids, $current)) {
             return response()->json(['message' => __('The list has changed in the meantime. Please reload the page.')], 422);
@@ -218,7 +220,7 @@ class PropertyController extends Controller
         }
 
         return response()->json([
-            'ok' => true, 'order' => $ids,
+            'ok' => true, 'order' => array_values(array_unique($data['ids'])),
             'message' => $data['type'] === 'photo' && $oldCover !== ($ids[0] ?? null) ? __('Order saved. The first photo is now the cover.') : __('Order saved.'),
         ]);
     }
@@ -248,7 +250,7 @@ class PropertyController extends Controller
             'size_unit' => ['required', Rule::in(array_keys(config('crm.size_units')))],
             'price' => 'nullable|numeric|min:0',
             'owner_name' => 'nullable|string|max:255',
-            'owner_mobile' => 'nullable|string|max:20',
+            'owner_mobile' => 'nullable|string|max:20|regex:/^[0-9+\-\s]{6,20}$/',
             'road_width' => 'nullable|string|max:50',
             'facing' => ['nullable', Rule::in(array_keys(config('crm.facings')))],
             'floor_no' => 'nullable|string|max:20',

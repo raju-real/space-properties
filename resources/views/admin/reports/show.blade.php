@@ -8,8 +8,8 @@
         <div class="crumbs"><a href="{{ route('admin.reports.index') }}">{{ __('Reports') }}</a> / {{ $report['period'] }}</div>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ request()->fullUrlWithQuery(['export' => 'print']) }}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf me-1"></i>{{ __('Print / PDF') }}</a>
-        <a href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i>{{ __('Excel (CSV)') }}</a>
+        <a href="{{ uid_url_with(['export' => 'print']) }}" target="_blank" class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf me-1"></i>{{ __('Print / PDF') }}</a>
+        <a href="{{ uid_url_with(['export' => 'csv']) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i>{{ __('Excel (CSV)') }}</a>
     </div>
 </div>
 

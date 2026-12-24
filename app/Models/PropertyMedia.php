@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class PropertyMedia extends Model
 {
-    use \App\Models\Concerns\CachesQueries;
+    use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
     protected $table = 'property_media';
 
     protected $fillable = ['property_id', 'type', 'disk', 'path', 'url', 'original_name', 'mime', 'size', 'caption', 'sort', 'uploaded_by'];
