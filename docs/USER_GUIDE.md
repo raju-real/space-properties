@@ -1,0 +1,105 @@
+# User Guide (Staff Training)
+
+Open the CRM at `http://<office-pc>/space-properties/admin`. Log in with the **username, email or Staff ID** and the password that the Admin gave you. Use the **বাংলা / English** button at the top to switch the language. On a phone, choose **Add to Home screen** to use the CRM like an app.
+
+## Who can do what
+
+| Role | Sees | Notes |
+|---|---|---|
+| Super Admin | Everything | Staff accounts, permissions, backups and restore |
+| Manager | All records | Can delete and manage staff |
+| Accountant | All records | Bookings, payments, commission, expenses and reports |
+| Sales / Marketing / Land Executive, Property Manager | **Only records assigned to them or created by them** | Cannot delete |
+
+The Super Admin can change module access in **System → Role Permissions**.
+
+## Settings for the Admin
+
+- **System → Site Information:** site name, tagline, email, mobile, WhatsApp number, Facebook page link, office address, Google Map location (paste the Google Maps embed code, a Maps link or just the address) and logo.
+- **System → Website Header:** choose the default background, an image or a video for the top of the website. You can also set the title, subtitle, title colour, text colour and overlay darkness. A live preview is shown.
+- **Properties → Property Types / Purposes** and **System → Dropdown Options** (expense categories): add, rename, re-order, or switch options on and off with the switch beside each one. An option that is already used cannot be deleted; switch it off instead.
+- **Quick add (+):** in the property form (Property Type, Purpose), the requirement and client forms (Property Type) and the expense form (Category), the small **+** beside the label adds a new value without leaving the form. The new value is selected straight away. If the name already exists, the existing option is selected instead. Only users with the Settings permission see the **+**.
+- **Menu bar:** the button at the top left of the header collapses the left menu to icons only. Point at an icon to see its sub-menu. The CRM remembers each user's choice on every computer they use.
+- **Tables** keep their table layout on every screen. When a screen is too narrow for every column, a **+** appears at the start of each row: tap it to see the hidden columns below the row.
+- **Description editor:** the property description and the sale agreement information have a text editor (bold, lists, headings, links, tables).
+- Every dropdown has a search box, every date field opens a calendar, and every add, edit or detail page has a **Back** button.
+- **System → Data Cache:** the CRM keeps saved copies of data so pages open faster, and refreshes them by itself whenever anything is changed in the CRM. Press **Refresh all data** only if someone edited the database directly (for example in phpMyAdmin). The cache can be switched off here.
+
+## Activity calendar and quick buttons
+
+- The buttons beside the search box at the top give one-click access to **today's follow-ups**, the **calendar**, a **new WhatsApp requirement**, and **Quick add** (property, client, inquiry, follow-up, site visit, booking).
+- **Activity Calendar** shows follow-ups, site visits, bookings, sales, payments, rentals, rent, maintenance, expenses and inquiries on each date. Click a date to see everything on it, with links to open each item, or to add a follow-up or site visit on that date. Click a coloured type at the top to hide or show it.
+- The **Dashboard** shows this month's mini calendar (coloured dots show which kinds of activity are on each date) and the **next 7 days** list. Click any date to open its activities.
+- Staff see only their own activities. Admin, Manager and Accountant see everyone's and can pick one staff member. Access to the calendar is set in **System → Role Permissions** ("Activity Calendar").
+
+## 1. A client sends a requirement on WhatsApp (most common task)
+
+1. Go to **Client Requirements → Add Requirement**.
+2. **Client:** choose *New client* and type the name and mobile number. If the number already exists, the CRM warns you and links the requirement to the existing client, so no duplicate is created. You can also choose *Existing client* and search for them.
+3. **Requirement:** choose Buy or Rent, the property type, location(s), budget range, size and bedrooms. Paste the WhatsApp message into **Requirement / Client message**. Set the **Source** to WhatsApp.
+4. **Follow-up:** set the **Next Follow-up Date & Time**, what to discuss, and the staff member responsible. A reminder appears for that person on that day.
+5. Save. The requirement page then lists **matching properties**:
+   - click the **WhatsApp** button to send a property link to the client;
+   - click **Mark suggested** to record that you sent it.
+
+## 2. Daily routine
+
+- **Dashboard:** shows today's follow-ups, upcoming site visits, new leads and recent activity.
+- The **bell icon** shows overdue and today's follow-ups.
+- **Follow-ups → Today:**
+  1. After each call, click **Complete**.
+  2. Write what the client said, choose the new lead stage, and if needed set the **next follow-up** date.
+
+## 3. Properties
+
+- **Properties → Add Property:** title, type, sale or rent, location, size (Katha/SqFt/Decimal/Bigha), price, owner name and mobile, road width, facing, floor/flat, description and commission. Then add photos, video files and video links, and documents. Documents are private: only the Admin, the Manager and the staff member the property is assigned to can see or download them.
+- **Photos & videos:** a property can have many photos (up to 20 per upload) and many videos: files (MP4/WEBM/MOV) and YouTube or Facebook links (put each link on its own line). On the property page, or at the bottom of the edit form:
+  - the **★** button makes a photo the cover (shown on the website and in lists);
+  - drag a photo or video to a new place (on a phone, drag it by the **✥** handle in its corner), or use the **← →** arrows. The order is saved at once, and the first photo is the cover;
+  - the caption box under each photo or video is saved when you leave it or press Enter;
+  - the bin deletes the photo or video.
+  Visitors see the photos in the same order, as a slideshow with arrows, thumbnails and a full-screen view, and the videos below the details. The website list shows how many photos and videos each property has.
+- **Status:** change it from the list with the dropdown: Available, On Hold, Sold or Rented.
+- **Active switch:** an inactive property is hidden from the website and from search pickers, but its history is kept.
+- **Featured:** featured properties appear on the website home page.
+- **Properties → Website Order** (Admin and Manager): drag the rows (on a phone, use the **⋮⋮** handle) to set the order in which properties appear on the website list. The **Featured (home page)** tab has its own order for the featured section of the home page. Only the first 6 are shown there, and a dashed line marks the cut-off. The **★** button on each row adds a property to the featured list or removes it. The ⤒ / ⤓ buttons move a property to the top or bottom. Changes save by themselves. New properties appear at the top marked **New** until you drag them into place. **Reset to automatic order** goes back to featured first, then newest.
+- Use the **Grid / Table** buttons to switch views. You can search and filter by type, purpose, status, location, price and staff.
+
+## 4. Inquiries & leads
+
+- **Inquiries → Log Inquiry:** use this when someone calls or messages about a specific property. Record who it was, which property, the source, who received it, and the client's interest. You can also add the client to the leads pipeline and schedule a follow-up.
+- **Inquiries → by Property:** shows the total number of inquiries for each property.
+- **Leads:** move each lead through New → Contacted → Interested → Follow-up → Site Visit → Negotiation → Booked → Sold, or mark it Lost with a reason. The **Board** shows the leads as cards for each stage.
+
+## 5. Site visits
+
+Go to **Site Visits → Book Site Visit** and enter the client, property, date and time, and staff member. After the visit, set the status and write the client's feedback and the next action.
+
+## 6. Booking, payment and sale
+
+1. Go to **Bookings → New Booking** and enter the client, property, agreed price and booking amount. You can record the booking amount as a payment straight away, which creates a receipt.
+2. On the booking page, use **Receive payment** for each installment. Click **Receipt** to print a money receipt.
+3. Set the **Final Sale Status** to *Sold* once the sale is complete. The property is marked Sold automatically.
+4. Add buyer, seller and staff commission on the booking page or under **Accounts → Commissions**.
+
+## 7. Rentals
+
+1. Go to **Rentals → New Rental** and enter the property, tenant, monthly rent, deposit, due day and agreement dates. The property becomes **Rented (occupied)**.
+2. Open the rental and use **Collect rent** each month. The 12-month grid shows paid, partial and unpaid months.
+3. Record **Maintenance** work on the rental or property.
+4. Click **End rental** when the tenant leaves. The property becomes vacant again.
+
+## 8. Accounts & reports
+
+- **Accounts:** shows company income, commission, dues, expenses and net profit for the selected period. Enter expenses under **Expenses**.
+- **Reports:** choose a report and a date range, then click **Print / PDF** or **Excel (CSV)**.
+
+## 9. Mistakes
+
+- A deleted record goes to the **Recycle Bin**, where an Admin or Manager can **Restore** it.
+- Every change is recorded in the **Activity Log**, which shows who did what and when.
+
+## 10. Passwords & security
+
+- Change your password in **My Profile**. Never share your login with anyone.
+- When a staff member leaves, an Admin **deactivates** the account in **Staff**. They are signed out immediately.

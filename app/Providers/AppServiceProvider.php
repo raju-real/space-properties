@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\FollowUp;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register()
+    {
+        // The project root is also the web root (index.php lives there), so public_path() = base_path()
+        $this->app->bind('path.public', fn () => base_path());
+    }
+
+    public function boot()
+    {
+        Paginator::useBootstrapFive();
+
+        // Model cache: refresh a table's cached queries whenever one of its records changes
+        foreach (glob(app_path('Models/*.php')) as $file) {
+            $class = 'App\\Models\\' . basename($file, '.php');
+            if (in_array(\App\Models\Concerns\CachesQueries::class, class_uses_recursive($class), true)) {
+                $class::observe(\App\Observers\ModelCacheObserver::class);
+            }
+        }
+
+        // Admin-edited dropdown lists (property types, purposes, expense categories) override the config defaults
+        try {
+            \App\Models\LookupOption::applyToConfig();
+        } catch (\Throwable $e) {
+            // table not migrated yet (fresh install) - keep the defaults from config/crm.php
+        }
+
+        // Pending follow-up count for the bell icon in the admin header
+        View::composer('layouts.admin', function ($view) {
+            $user = auth()->user();
+            if (! $user) return;
+            $view->with('alertFollowUps', FollowUp::query()->visibleTo($user)
+                ->with('client:id,name,mobile')
+                ->pending()->where('follow_up_at', '<=', now()->endOfDay())
+                ->orderBy('follow_up_at')->limit(8)->get());
+            $view->with('alertFollowUpCount', FollowUp::query()->visibleTo($user)
+                ->pending()->where('follow_up_at', '<=', now()->endOfDay())->count());
+        });
+    }
+}
