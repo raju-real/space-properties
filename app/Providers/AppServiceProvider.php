@@ -50,7 +50,11 @@ class AppServiceProvider extends ServiceProvider
             $view->with('alertFollowUpCount', FollowUp::query()->visibleTo($user)
                 ->pending()->where('follow_up_at', '<=', now()->endOfDay())->count());
             // unread website Contact Us messages (menu badge)
-            $view->with('newMessageCount', $user->canAccess('messages') ? \App\Models\ContactMessage::where('status', 'new')->count() : 0);
+            $canMessages = $user->canAccess('messages');
+            $view->with('newMessageCount', $canMessages ? \App\Models\ContactMessage::where('status', 'new')->count() : 0);
+            // the latest unread ones for the header's Contact Messages dropdown
+            $view->with('alertMessages', $canMessages ? \App\Models\ContactMessage::where('status', 'new')
+                ->latest()->limit(6)->get(['id', 'unique_id', 'code', 'name', 'interest', 'subject', 'message', 'created_at']) : collect());
         });
     }
 }

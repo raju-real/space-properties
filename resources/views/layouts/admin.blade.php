@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2-bootstrap-5-theme.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=21">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=22">
     @stack('styles')
 </head>
 <body class="{{ optional(auth()->user())->sidebar_collapsed ? 'sidebar-collapsed' : '' }}">
@@ -217,10 +217,36 @@
                     <i class="bi bi-whatsapp"></i><span class="qa-label">{{ __('Requirement') }}</span></a>
             @endif
             @if($u->canAccess('messages'))
-                <a href="{{ route('admin.messages.index') }}" class="btn btn-qa {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}" title="{{ ($newMessageCount ?? 0) > 0 ? __('Contact Messages') . ' · ' . __(':count unread', ['count' => $newMessageCount]) : __('Contact Messages') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                    <i class="bi {{ ($newMessageCount ?? 0) > 0 ? 'bi-envelope-paper' : 'bi-envelope' }}"></i><span class="qa-label">{{ __('Contact Messages') }}</span>
-                    @if(($newMessageCount ?? 0) > 0)<span class="badge rounded-pill bg-danger qa-badge">{{ $newMessageCount }}</span>@endif
-                </a>
+                <div class="dropdown hover-dropdown profile-dropdown notif-dropdown msg-dropdown">
+                    <button type="button" class="btn btn-qa {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Contact Messages') }}" data-no-tip>
+                        <i class="bi {{ ($newMessageCount ?? 0) > 0 ? 'bi-envelope-paper' : 'bi-envelope' }}"></i><span class="qa-label">{{ __('Contact Messages') }}</span>
+                        @if(($newMessageCount ?? 0) > 0)<span class="badge rounded-pill bg-danger qa-badge">{{ $newMessageCount }}</span>@endif
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <div class="dropdown-header d-flex align-items-center justify-content-between">
+                            <span>{{ __('Contact Messages') }}</span>
+                            @if(($newMessageCount ?? 0) > 0)<span class="notif-count">{{ __(':count unread', ['count' => $newMessageCount]) }}</span>@endif
+                        </div>
+                        <div class="notif-sub">{{ __('Latest unread messages from the website') }}</div>
+                        <div class="notif-list">
+                            @forelse($alertMessages ?? [] as $m)
+                                <a href="{{ route('admin.messages.show', $m) }}" class="dropdown-item notif-item">
+                                    <span class="notif-icon msg-avatar">{{ mb_strtoupper(mb_substr(trim($m->name), 0, 1)) }}</span>
+                                    <span class="notif-body">
+                                        <span class="d-flex justify-content-between gap-2">
+                                            <span class="fw-600 text-truncate">{{ $m->name }}</span>
+                                            <span class="notif-time">{{ $m->created_at->diffForHumans(null, true) }}</span>
+                                        </span>
+                                        <span class="notif-note">@if($m->interest)<span class="msg-interest">{{ $m->interestLabel() }}</span>@endif{{ $m->subject ?: \Illuminate\Support\Str::limit($m->message, 60) }}</span>
+                                    </span>
+                                </a>
+                            @empty
+                                <div class="notif-empty"><i class="bi bi-envelope-check"></i>{{ __('No unread messages.') }}</div>
+                            @endforelse
+                        </div>
+                        <a href="{{ route('admin.messages.index') }}" class="dropdown-item notif-all">{{ __('View all messages') }}<i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
             @endif
             <a href="{{ route('site.home') }}" target="_blank" rel="noopener" class="btn btn-qa" title="{{ __('View Website') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                 <i class="bi bi-globe2"></i><span class="qa-label">{{ __('Website') }}</span></a>
