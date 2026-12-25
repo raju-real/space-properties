@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2-bootstrap-5-theme.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=21">
     @stack('styles')
 </head>
 <body class="{{ optional(auth()->user())->sidebar_collapsed ? 'sidebar-collapsed' : '' }}">
@@ -262,27 +262,36 @@
                 </ul>
             </div>
             @if($u->canAccess('followups'))
-            <div class="dropdown">
-                <button class="btn btn-light btn-icon position-relative" data-bs-toggle="dropdown" title="{{ __('Follow-up alerts') }}">
+            <div class="dropdown hover-dropdown profile-dropdown notif-dropdown">
+                <button class="btn btn-light btn-icon position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Follow-up alerts') }}" data-no-tip>
                     <i class="bi bi-bell"></i>
                     @if(($alertFollowUpCount ?? 0) > 0)
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem">{{ $alertFollowUpCount }}</span>
                     @endif
                 </button>
-                <div class="dropdown-menu dropdown-menu-end p-0" style="width:330px">
-                    <div class="px-3 py-2 border-bottom fw-600">{{ __('Pending follow-ups (today & overdue)') }}</div>
-                    @forelse($alertFollowUps ?? [] as $f)
-                        <a href="{{ route('admin.follow-ups.index', ['tab' => $f->isOverdue() ? 'overdue' : 'today']) }}" class="dropdown-item py-2 border-bottom small text-wrap">
-                            <div class="d-flex justify-content-between">
-                                <span class="fw-600">{{ optional($f->client)->name }}</span>
-                                <span class="{{ $f->isOverdue() ? 'text-danger' : 'text-muted' }}">{{ $f->follow_up_at->format('d M, h:i A') }}</span>
-                            </div>
-                            <div class="text-muted text-truncate">{{ $f->note }}</div>
-                        </a>
-                    @empty
-                        <div class="px-3 py-4 text-center text-muted small">{{ __('No pending follow-ups. Great job!') }}</div>
-                    @endforelse
-                    <a href="{{ route('admin.follow-ups.index') }}" class="dropdown-item text-center small py-2 fw-600">{{ __('View all') }}</a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <div class="dropdown-header d-flex align-items-center justify-content-between">
+                        <span>{{ __('Follow-up alerts') }}</span>
+                        @if(($alertFollowUpCount ?? 0) > 0)<span class="notif-count">{{ $alertFollowUpCount }}</span>@endif
+                    </div>
+                    <div class="notif-sub">{{ __('Pending follow-ups (today & overdue)') }}</div>
+                    <div class="notif-list">
+                        @forelse($alertFollowUps ?? [] as $f)
+                            <a href="{{ route('admin.follow-ups.index', ['tab' => $f->isOverdue() ? 'overdue' : 'today']) }}" class="dropdown-item notif-item">
+                                <span class="notif-icon {{ $f->isOverdue() ? 'late' : '' }}"><i class="bi {{ $f->isOverdue() ? 'bi-exclamation-circle' : 'bi-alarm' }}"></i></span>
+                                <span class="notif-body">
+                                    <span class="d-flex justify-content-between gap-2">
+                                        <span class="fw-600 text-truncate">{{ optional($f->client)->name }}</span>
+                                        <span class="notif-time {{ $f->isOverdue() ? 'text-danger' : '' }}">{{ $f->follow_up_at->format('d M, h:i A') }}</span>
+                                    </span>
+                                    <span class="notif-note">{{ $f->note }}</span>
+                                </span>
+                            </a>
+                        @empty
+                            <div class="notif-empty"><i class="bi bi-check2-circle"></i>{{ __('No pending follow-ups. Great job!') }}</div>
+                        @endforelse
+                    </div>
+                    <a href="{{ route('admin.follow-ups.index') }}" class="dropdown-item notif-all">{{ __('View all') }}<i class="bi bi-arrow-right ms-1"></i></a>
                 </div>
             </div>
             @endif

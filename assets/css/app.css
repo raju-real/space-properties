@@ -449,6 +449,21 @@ video.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; obje
 .profile-dropdown.open > .btn { background: var(--spm-gold-soft); box-shadow: 0 0 0 1px #ecdcae; }
 .profile-dropdown .dropdown-menu { min-width: 230px; }
 .lang-dropdown .dropdown-menu { min-width: 190px; }
+.notif-dropdown .dropdown-menu { width: 350px; max-width: calc(100vw - 24px); }
+.notif-dropdown .notif-count { background: #dc3545; color: #fff; border-radius: 50rem; font-size: .68rem; font-weight: 700; padding: .15rem .5rem; letter-spacing: 0; text-transform: none; }
+.notif-dropdown .notif-sub { font-size: .74rem; color: var(--spm-muted); padding: 0 1rem .45rem; margin-top: -.3rem; border-bottom: 1px solid #eef1f6; margin-bottom: .3rem; }
+.notif-dropdown .notif-list { max-height: 330px; overflow-y: auto; scrollbar-width: thin; }
+.notif-dropdown .notif-item { display: flex; align-items: flex-start; gap: .65rem; white-space: normal; font-size: .82rem; margin-bottom: 2px; }
+.notif-dropdown .notif-icon { flex: 0 0 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--spm-gold-soft); color: #9a7a12; font-size: .95rem; }
+.notif-dropdown .notif-icon.late { background: #fdecee; color: #dc3545; }
+.notif-dropdown .notif-body { flex: 1; min-width: 0; display: block; }
+.notif-dropdown .notif-time { font-size: .72rem; color: var(--spm-muted); white-space: nowrap; }
+.notif-dropdown .notif-note { display: block; color: var(--spm-muted); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notif-dropdown .notif-empty { padding: 1.4rem 1rem; text-align: center; color: var(--spm-muted); font-size: .82rem; }
+.notif-dropdown .notif-empty i { display: block; font-size: 1.8rem; color: #198754; margin-bottom: .3rem; }
+.notif-dropdown .dropdown-item.notif-all { justify-content: center; display: flex; align-items: center; font-weight: 600; font-size: .82rem; color: var(--spm-navy); border-top: 1px solid #eef1f6; border-radius: 0 0 8px 8px; margin-top: .3rem; }
+.notif-dropdown.open > .btn .bi-bell { animation: spmRing .5s ease; }
+@keyframes spmRing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(14deg); } 50% { transform: rotate(-12deg); } 75% { transform: rotate(6deg); } }
 .lang-dropdown .lang-mark { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--spm-navy); color: var(--spm-gold); font-size: .9rem; }
 .lang-dropdown .lang-code { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 24px; padding: 0 .35rem; border-radius: 6px; background: #eef1f6; color: var(--spm-navy); font-size: .7rem; font-weight: 700; }
 .lang-dropdown .dropdown-item.active .lang-code { background: var(--spm-navy); color: var(--spm-gold); }
@@ -460,7 +475,7 @@ video.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; obje
 .spm-tip:not(.show) .tooltip-inner { transform: scale(.88); }
 .spm-tip.bs-tooltip-top .tooltip-inner, .spm-tip.bs-tooltip-auto[data-popper-placement^="top"] .tooltip-inner { transform-origin: bottom center; }
 .spm-tip.bs-tooltip-bottom .tooltip-inner, .spm-tip.bs-tooltip-auto[data-popper-placement^="bottom"] .tooltip-inner { transform-origin: top center; }
-@media (prefers-reduced-motion: reduce) { .spm-tip .tooltip-inner, .hover-dropdown .dropdown-menu.show { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spm-tip .tooltip-inner, .hover-dropdown .dropdown-menu.show, .notif-dropdown.open > .btn .bi-bell { transition: none; animation: none; } }
 
 /* ---------- Dashboard calendar widget ---------- */
 .mini-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
