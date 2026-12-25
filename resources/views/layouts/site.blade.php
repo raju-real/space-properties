@@ -59,6 +59,7 @@
 </nav>
 
 <main>
+@if(session('warning'))<div class="container mt-3"><div class="alert alert-warning"><i class="bi bi-clock-history me-1"></i>{{ session('warning') }}</div></div>@endif
 @if(session('success') && ! request()->routeIs('site.contact'))<div class="container mt-3"><div class="alert alert-success"><i class="bi bi-check-circle me-1"></i>{{ session('success') }}</div></div>@endif
 
 @yield('content')

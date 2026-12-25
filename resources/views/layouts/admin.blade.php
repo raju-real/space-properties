@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="session-ping" content="{{ route('admin.session.ping') }}" data-lifetime="{{ (int) config('session.lifetime') }}">
     <meta name="dup-url" content="{{ route('admin.lookup.duplicate') }}">
     <meta name="sw-url" content="{{ asset('sw.js') }}">
     <meta name="theme-color" content="#0f2a4a">
@@ -419,7 +420,7 @@
 <script src="{{ asset('assets/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.bn.min.js') }}"></script>
 @endif
 @stack('scripts-before')
-<script src="{{ asset('assets/js/app.js') }}?v=16"></script>
+<script src="{{ asset('assets/js/app.js') }}?v=17"></script>
 @include('partials.form-scripts')
 @stack('scripts')
 </body>

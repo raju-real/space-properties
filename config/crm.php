@@ -17,6 +17,10 @@ return [
 
     'currency' => '৳',
 
+    // Backup & Restore (read from .env here, so the app also works with `php artisan config:cache`)
+    'backup_path' => env('BACKUP_PATH'),
+    'backup_encryption_key' => env('BACKUP_ENCRYPTION_KEY', ''),
+
     'roles' => [
         'super_admin'         => 'Super Admin',
         'manager'             => 'Manager',

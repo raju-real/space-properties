@@ -35,7 +35,7 @@ class BackupService
 
     public function dir(): string
     {
-        $dir = env('BACKUP_PATH') ?: base_path('backups');
+        $dir = config('crm.backup_path') ?: base_path('backups');
         if (! is_dir($dir)) {
             @mkdir($dir, 0775, true);
         }
@@ -489,7 +489,7 @@ class BackupService
 
     private function key(): ?string
     {
-        $key = (string) env('BACKUP_ENCRYPTION_KEY', '');
+        $key = (string) config('crm.backup_encryption_key', '');
         if ($key === '') return null;
         if (str_starts_with($key, 'base64:')) $key = substr($key, 7);
         $raw = base64_decode($key, true);

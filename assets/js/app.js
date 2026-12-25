@@ -1,7 +1,36 @@
 /* Space Property Management CRM - admin panel behaviour (no build step needed) */
 (function () {
     'use strict';
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+    // the form token is read when it is used: the keep-alive below can replace it while the page is open
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrf = () => csrfMeta?.content;
+
+    // ---- Session keep-alive + fresh form token ("page expired" / 419 prevention) ----
+    // While someone is actually working (typing, clicking, scrolling) the page pings the server every
+    // ~10 minutes, so a long form never outlives the session. An idle page is left alone, so the normal
+    // idle log-out still happens. Coming back to a tab (or the Back button) refreshes the token at once.
+    const pingMeta = document.querySelector('meta[name="session-ping"]');
+    if (pingMeta && csrfMeta) {
+        const lifetime = Math.max(2, parseInt(pingMeta.dataset.lifetime, 10) || 120) * 60000;
+        const every = Math.min(10 * 60000, lifetime / 3);
+        let lastPing = Date.now(), lastActivity = Date.now(), busy = false;
+        const setToken = t => {
+            if (!t) return;
+            csrfMeta.content = t;
+            document.querySelectorAll('input[name="_token"]').forEach(i => { i.value = t; });
+        };
+        const refresh = async () => {
+            if (busy) return; busy = true;
+            try {
+                const r = await fetch(pingMeta.content, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+                if (r.ok && !r.redirected) { setToken((await r.json()).token); lastPing = Date.now(); }
+            } catch (e) { /* offline: try again later */ } finally { busy = false; }
+        };
+        ['keydown', 'mousedown', 'touchstart', 'input', 'wheel'].forEach(t => document.addEventListener(t, () => { lastActivity = Date.now(); }, { passive: true, capture: true }));
+        setInterval(() => { if (Date.now() - lastPing >= every && Date.now() - lastActivity < every) refresh(); }, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastPing > 5 * 60000) refresh(); });
+        window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+    }
     const T = window.SPM_LANG || {};
 
     // ---- Sidebar toggle (mobile) ----
@@ -16,7 +45,7 @@
         collapseBtn.blur();
         fetch(collapseBtn.dataset.collapseSidebar, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() },
             body: JSON.stringify({ collapsed: on }),
         }).catch(() => {});
         setTimeout(() => window.dispatchEvent(new Event('resize')), 230); // tables re-fit the new width
@@ -82,7 +111,7 @@
             const submit = qaForm.querySelector('[type=submit]');
             submit.disabled = true;
             try {
-                const res = await fetch(qaForm.action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }, body });
+                const res = await fetch(qaForm.action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() }, body });
                 const data = await res.json().catch(() => ({}));
                 if (res.status === 422 && data.errors) {
                     Object.entries(data.errors).forEach(([name, msgs]) => {
@@ -158,7 +187,7 @@
     // ---- Photo & video manager (admin/properties/_media): order, cover, caption, delete by AJAX ----
     document.querySelectorAll('[data-media-manager]').forEach(mgr => {
         const send = (url, method, payload) => fetch(url, {
-            method, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            method, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() },
             body: payload ? JSON.stringify(payload) : undefined,
         }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.message || r.statusText); return d; });
         const refresh = section => {
@@ -283,7 +312,7 @@
                     mgr.dispatchEvent(new CustomEvent('mm:refresh', { detail: section })); // cover badge moves at once
                     try {
                         const r = await fetch(mgr.dataset.order, {
-                            method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                            method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() },
                             body: JSON.stringify({ type: section.dataset.mmType, ids }),
                         });
                         const d = await r.json().catch(() => ({}));
@@ -311,7 +340,7 @@
             saveTimer = setTimeout(() => {
                 const ids = [...woList.children].map(li => li.dataset.sortId);
                 saving = saving.then(() => fetch(woList.dataset.websiteOrder, {
-                    method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() },
                     body: JSON.stringify({ ids }),
                 }).then(async r => {
                     const d = await r.json().catch(() => ({}));
@@ -419,7 +448,7 @@
     async function patch(url, data) {
         const res = await fetch(url, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf() },
             body: JSON.stringify(data || {})
         });
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.statusText);

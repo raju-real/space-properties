@@ -43,6 +43,9 @@
             <h3 class="fw-bold mb-1" style="color:var(--spm-navy)">{{ __('Welcome back') }}</h3>
             <p class="text-muted mb-4">{{ __('Sign in with your staff account') }}</p>
 
+            @if(session('warning'))
+                <div class="alert alert-warning py-2 small"><i class="bi bi-clock-history me-1"></i>{{ session('warning') }}</div>
+            @endif
             @if($errors->any())
                 <div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>{{ $errors->first() }}</div>
             @endif

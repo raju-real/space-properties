@@ -194,8 +194,21 @@ php artisan migrate                       # apply schema changes
 php artisan crm:demo-reset [--force] [--empty]   # FULL backup, wipe all data + uploads, load DemoDataSeeder (or only the admin)
 php artisan crm:backup [database|full|csv] [--offsite]
 php artisan crm:restore --list | <file> [--no-files]
-php artisan optimize:clear                # after config/route changes
+php artisan config:cache                  # AFTER EVERY .env OR config/ CHANGE (see below)
+php artisan optimize:clear                # clears all caches, config included: run config:cache again afterwards
 ```
+
+**The configuration is cached (`bootstrap/cache/config.php`).** On Windows, threaded Apache sometimes fails to read `.env` when several requests arrive at the same moment. With an uncached config, that request then has no `APP_KEY` (an error page) or no `APP_NAME`, so it looks for the wrong session cookie, and the user gets "419 Page expired" or is logged out. With `config:cache`, `.env` is not read at request time, so this cannot happen. The consequence is that edits to `.env` take effect only after `php artisan config:cache`. Code must never call `env()` outside `config/*.php`; use `config()` instead. The backup settings are `config('crm.backup_path')` and `config('crm.backup_encryption_key')`.
+
+**"Page expired" (419) handling.**
+- `app/Exceptions/Handler::render()` turns a form-token mismatch into a friendly redirect:
+  - Back to the form, with the typed input (never passwords) and a "submit it again" warning.
+  - To the login page, and back to the same page after signing in, if the session itself ended.
+  - A real logout, if the Logout button was pressed on a stale page.
+  - JSON 419 for AJAX calls.
+- In `app.js`, while someone is actively typing or clicking, the page pings `admin/session/ping` about every 10 minutes. That keeps the session alive and puts the fresh token into the meta tag and every `_token` field. Idle pages are not pinged, so the normal idle log-out (`SESSION_LIFETIME`, 120 minutes) still works.
+- Returning to a tab after 5 minutes or more, or using the Back button, refreshes the token immediately.
+- `fetch` calls read the token through `csrf()` each time, never a copy saved when the page loaded.
 
 On this XAMPP machine, run PHP 8.1 explicitly with `W:\xampp_8_1_10\php\php.exe`, because the `php` on PATH may be an older version.
 

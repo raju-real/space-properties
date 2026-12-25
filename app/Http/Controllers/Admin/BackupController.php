@@ -37,7 +37,7 @@ class BackupController extends Controller
             'tests' => BackupTest::with(['backup', 'tester'])->latest('tested_at')->limit(12)->get(),
             'restorable' => Backup::where('status', 'success')->whereIn('type', ['database', 'full'])->latest()->limit(50)->get(),
             'dir' => $this->service->dir(),
-            'keySet' => (bool) env('BACKUP_ENCRYPTION_KEY'),
+            'keySet' => (bool) config('crm.backup_encryption_key'),
             'diskFree' => @disk_free_space($this->service->dir()),
         ]);
     }

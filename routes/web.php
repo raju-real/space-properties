@@ -46,6 +46,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
     Route::get('/profile', [Admin\ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/sidebar', [Admin\ProfileController::class, 'sidebar'])->name('profile.sidebar');
+    // keeps the session alive while someone is working on a page and hands the page a fresh form token (app.js)
+    Route::get('/session/ping', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store'))->name('session.ping');
 
     // Quick lookups used by select boxes (clients / properties)
     Route::get('/lookup/clients', [Admin\LookupController::class, 'clients'])->name('lookup.clients');
