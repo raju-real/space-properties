@@ -49,6 +49,8 @@ class AppServiceProvider extends ServiceProvider
                 ->orderBy('follow_up_at')->limit(8)->get());
             $view->with('alertFollowUpCount', FollowUp::query()->visibleTo($user)
                 ->pending()->where('follow_up_at', '<=', now()->endOfDay())->count());
+            // unread website Contact Us messages (menu badge)
+            $view->with('newMessageCount', $user->canAccess('messages') ? \App\Models\ContactMessage::where('status', 'new')->count() : 0);
         });
     }
 }

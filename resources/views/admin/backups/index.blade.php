@@ -75,7 +75,7 @@
                                     @endif
                                 @endif
                                 @if($isSuper)
-                                    <form method="POST" action="{{ route('admin.backups.destroy', $b) }}" class="d-inline" data-confirm="{{ __('Delete this backup file permanently?') }}">@csrf @method('DELETE')<button class="btn btn-sm btn-icon btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                                    <form method="POST" action="{{ route('admin.backups.destroy', $b) }}" class="d-inline" data-confirm="{{ __('Delete this backup file permanently?') }}">@csrf @method('DELETE')<button title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}" class="btn btn-sm btn-icon btn-outline-danger"><i class="bi bi-trash"></i></button></form>
                                 @endif
                             </td>
                         </tr>

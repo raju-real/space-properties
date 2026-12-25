@@ -21,8 +21,8 @@
             <select name="purpose" class="form-select"><option value="">{{ __('All purposes') }}</option>
                 @foreach(opts('payment_purposes') as $k => $l)<option value="{{ $k }}" @selected(request('purpose') === $k)>{{ $l }}</option>@endforeach</select>
         </div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions')
     </div>
 </form>
@@ -37,12 +37,12 @@
                     <td class="td-main"><span class="code-pill">{{ $p->code }}</span>@if($p->reference)<div class="cell-sub">{{ $p->reference }}</div>@endif</td>
                     <td data-label="{{ __('Date') }}">{{ dt($p->paid_at) }}</td>
                     <td data-label="{{ __('Client') }}">{{ optional($p->client)->name }}</td>
-                    <td data-label="{{ __('Booking') }}">@if($p->booking)<a href="{{ route('admin.bookings.show', $p->booking) }}">{{ $p->booking->code }}</a><div class="cell-sub">{{ optional($p->booking->property)->title }}</div>@endif</td>
+                    <td data-label="{{ __('Booking') }}">@if($p->booking)@if(can_open($p->booking))<a href="{{ route('admin.bookings.show', $p->booking) }}">{{ $p->booking->code }}</a>@else<span>{{ $p->booking->code }}</span>@endif <div class="cell-sub">{{ optional($p->booking->property)->title }}</div>@endif</td>
                     <td data-label="{{ __('Purpose') }}">{{ $p->purposeLabel() }}</td>
                     <td data-label="{{ __('Method') }}">{{ $p->methodLabel() }}</td>
                     <td data-label="{{ __('Amount') }}" class="text-end fw-600 text-nowrap">{{ money($p->amount) }}</td>
                     <td class="td-actions text-end text-nowrap">
-                        <a href="{{ route('admin.payments.receipt', $p) }}" target="_blank" class="btn btn-sm btn-light"><i class="bi bi-printer"></i></a>
+                        <a href="{{ route('admin.payments.receipt', $p) }}" target="_blank" title="{{ __('Print receipt') }}" aria-label="{{ __('Print receipt') }}" class="btn btn-sm btn-light"><i class="bi bi-printer"></i></a>
                         @include('partials.delete', ['action' => route('admin.payments.destroy', $p)])
                     </td>
                 </tr>

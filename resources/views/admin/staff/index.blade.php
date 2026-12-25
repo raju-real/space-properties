@@ -46,7 +46,7 @@
                     <td class="td-actions text-end text-nowrap">
                         <a href="{{ route('admin.staff.show', $u) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Performance') }}" data-bs-toggle="tooltip"><i class="bi bi-graph-up"></i></a>
                         @if($canManage && (! $u->isSuperAdmin() || auth()->user()->isSuperAdmin()))
-                            <a href="{{ route('admin.staff.edit', $u) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
+                            <a href="{{ route('admin.staff.edit', $u) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
                             @if($u->id !== auth()->id())@include('partials.delete', ['action' => route('admin.staff.destroy', $u), 'confirm' => __('Disable this account and move it to the recycle bin?')])@endif
                         @endif
                     </td>

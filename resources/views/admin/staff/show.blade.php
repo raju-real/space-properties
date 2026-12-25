@@ -47,9 +47,9 @@
         <div class="card mb-3">
             <div class="card-header flex-wrap gap-2"><span class="title"><i class="bi bi-graph-up"></i>{{ __('Performance') }}</span>
                 <form class="d-flex gap-2" method="GET">
-                    <input type="date" name="from" value="{{ $from->toDateString() }}" class="form-control form-control-sm">
-                    <input type="date" name="to" value="{{ $to->toDateString() }}" class="form-control form-control-sm">
-                    <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i></button>
+                    <input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ $from->toDateString() }}" class="form-control form-control-sm">
+                    <input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ $to->toDateString() }}" class="form-control form-control-sm">
+                    <button title="{{ __('Filter') }}" aria-label="{{ __('Filter') }}" class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i></button>
                 </form>
             </div>
             <div class="card-body">
@@ -72,7 +72,7 @@
                 <thead><tr><th>{{ __('Booking') }}</th><th>{{ __('Client') }}</th><th>{{ __('Property') }}</th><th>{{ __('Price') }}</th><th>{{ __('Status') }}</th></tr></thead>
                 <tbody>
                 @forelse($sales as $b)
-                    <tr><td class="td-main"><a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a><div class="cell-sub">{{ dt($b->booking_date) }}</div></td>
+                    <tr><td class="td-main">@if(can_open($b))<a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a>@else<span class="code-pill">{{ $b->code }}</span>@endif <div class="cell-sub">{{ dt($b->booking_date) }}</div></td>
                         <td data-label="{{ __('Client') }}">{{ optional($b->client)->name }}</td><td data-label="{{ __('Property') }}">{{ optional($b->property)->code }}</td>
                         <td data-label="{{ __('Price') }}">{{ money($b->agreed_price) }}</td><td data-label="{{ __('Status') }}">{!! badge($b->sale_status === 'sold' ? 'sold' : $b->status, $b->sale_status === 'sold' ? $b->saleStatusLabel() : $b->statusLabel()) !!}</td></tr>
                 @empty
@@ -87,7 +87,7 @@
                 <div class="card h-100">
                     <div class="card-header"><span class="title"><i class="bi bi-people"></i>{{ __('Assigned clients') }}</span><a href="{{ route('admin.clients.index', ['assigned_to' => $user->unique_id]) }}" class="small">{{ __('All') }} →</a></div>
                     <ul class="list-group list-group-flush small">
-                        @forelse($clients as $c)<li class="list-group-item"><a href="{{ route('admin.clients.show', $c) }}">{{ $c->name }}</a> <span class="text-muted">· {{ $c->mobile }}</span></li>
+                        @forelse($clients as $c)<li class="list-group-item">@if(can_open($c))<a href="{{ route('admin.clients.show', $c) }}">{{ $c->name }}</a>@else<span>{{ $c->name }}</span>@endif  <span class="text-muted">· {{ $c->mobile }}</span></li>
                         @empty<li class="list-group-item text-muted">{{ __('None') }}</li>@endforelse
                     </ul>
                 </div>
@@ -96,7 +96,7 @@
                 <div class="card h-100">
                     <div class="card-header"><span class="title"><i class="bi bi-house"></i>{{ __('Assigned properties') }}</span><a href="{{ route('admin.properties.index', ['assigned_to' => $user->unique_id]) }}" class="small">{{ __('All') }} →</a></div>
                     <ul class="list-group list-group-flush small">
-                        @forelse($properties as $pr)<li class="list-group-item"><a href="{{ route('admin.properties.show', $pr) }}">{{ $pr->code }}</a> <span class="text-muted">· {{ \Illuminate\Support\Str::limit($pr->title, 40) }}</span></li>
+                        @forelse($properties as $pr)<li class="list-group-item">@if(can_open($pr))<a href="{{ route('admin.properties.show', $pr) }}">{{ $pr->code }}</a>@else<span>{{ $pr->code }}</span>@endif  <span class="text-muted">· {{ \Illuminate\Support\Str::limit($pr->title, 40) }}</span></li>
                         @empty<li class="list-group-item text-muted">{{ __('None') }}</li>@endforelse
                     </ul>
                 </div>

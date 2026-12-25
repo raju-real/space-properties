@@ -62,7 +62,7 @@
                     <input type="hidden" name="client_id" value="{{ $client->unique_id }}">
                     <input type="hidden" name="assigned_to" value="{{ uid_of(\App\Models\User::class, $client->assigned_to) ?? $u->unique_id }}">
                     <input type="hidden" name="return_to" value="{{ url()->current() }}#t-fu">
-                    <div class="col-7"><input type="datetime-local" name="follow_up_at" class="form-control form-control-sm" value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}" required></div>
+                    <div class="col-7"><input placeholder="{{ __('Follow-up date') }}" type="datetime-local" name="follow_up_at" class="form-control form-control-sm" value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}" required></div>
                     <div class="col-5"><select name="method" class="form-select form-select-sm">@foreach(opts('followup_methods') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                     <div class="col-12"><textarea name="note" rows="2" class="form-control form-control-sm" placeholder="{{ __('What to discuss?') }}"></textarea></div>
                     <div class="col-12"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>{{ __('Add follow-up') }}</button></div>
@@ -110,7 +110,7 @@
                         <tbody>
                         @forelse($client->inquiries as $i)
                             <tr>
-                                <td class="td-main"><a href="{{ route('admin.properties.show', $i->property) }}" class="fw-600">{{ optional($i->property)->title }}</a><div class="cell-sub">{{ optional($i->property)->code }} · {{ optional($i->property)->location }}</div></td>
+                                <td class="td-main">@if(can_open($i->property))<a href="{{ route('admin.properties.show', $i->property) }}" class="fw-600">{{ optional($i->property)->title }}</a>@else<span class="fw-600">{{ optional($i->property)->title }}</span>@endif<div class="cell-sub">{{ optional($i->property)->code }} · {{ optional($i->property)->location }}</div></td>
                                 <td data-label="{{ __('Date') }}" class="text-nowrap">{{ dt($i->inquiry_at, true) }}</td>
                                 <td data-label="{{ __('Source') }}">{{ $i->sourceLabel() }}</td>
                                 <td data-label="{{ __('Received By') }}">{{ optional($i->receiver)->name }}</td>
@@ -164,7 +164,7 @@
                         <tbody>
                         @forelse($client->bookings as $b)
                             <tr>
-                                <td class="td-main"><a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a></td>
+                                <td class="td-main">@if(can_open($b))<a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a>@else<span class="code-pill">{{ $b->code }}</span>@endif</td>
                                 <td data-label="{{ __('Property') }}">{{ optional($b->property)->title }}</td>
                                 <td data-label="{{ __('Date') }}">{{ dt($b->booking_date) }}</td>
                                 <td data-label="{{ __('Agreed Price') }}">{{ money($b->agreed_price) }}</td>
@@ -176,7 +176,7 @@
                             <tr><td colspan="7" class="text-center text-muted py-4 small">{{ __('No purchases yet.') }}</td></tr>
                         @endforelse
                         @foreach($client->rentals as $r)
-                            <tr><td class="td-main"><a href="{{ route('admin.rentals.show', $r) }}" class="code-pill">{{ $r->code }}</a></td><td colspan="2">{{ __('Rental') }}: {{ optional($r->property)->title }}</td><td colspan="3">{{ money($r->monthly_rent) }} / {{ __('month') }}</td><td>{!! badge($r->status, $r->statusLabel()) !!}</td></tr>
+                            <tr><td class="td-main">@if(can_open($r))<a href="{{ route('admin.rentals.show', $r) }}" class="code-pill">{{ $r->code }}</a>@else<span class="code-pill">{{ $r->code }}</span>@endif</td><td colspan="2">{{ __('Rental') }}: {{ optional($r->property)->title }}</td><td colspan="3">{{ money($r->monthly_rent) }} / {{ __('month') }}</td><td>{!! badge($r->status, $r->statusLabel()) !!}</td></tr>
                         @endforeach
                         </tbody>
                     </table></div>
@@ -187,7 +187,7 @@
                         <tbody>
                         @forelse($client->leads as $l)
                             <tr>
-                                <td class="td-main"><a href="{{ route('admin.leads.show', $l) }}" class="code-pill">{{ $l->code }}</a></td>
+                                <td class="td-main">@if(can_open($l))<a href="{{ route('admin.leads.show', $l) }}" class="code-pill">{{ $l->code }}</a>@else<span class="code-pill">{{ $l->code }}</span>@endif</td>
                                 <td data-label="{{ __('Property') }}">{{ optional($l->property)->title ?? '-' }}</td>
                                 <td data-label="{{ __('Stage') }}">{!! badge($l->stage, $l->stageLabel()) !!}</td>
                                 <td data-label="{{ __('Staff') }}">{{ optional($l->assignee)->name }}</td>

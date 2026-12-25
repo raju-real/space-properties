@@ -1,6 +1,6 @@
 <a href="{{ route('site.property', $p->code) }}" class="property-card text-decoration-none">
     <div class="img">
-        <img src="{{ $p->coverUrl() }}" alt="{{ $p->title }}" loading="lazy">
+        @include('partials.property-thumb', ['p' => $p, 'play' => true])
         <div class="tags">
             <span class="badge {{ $p->purpose === 'rent' ? 'bg-info' : 'bg-success' }}">{{ $p->purposeLabel() }}</span>
             <span class="badge bg-light text-dark">{{ $p->typeLabel() }}</span>

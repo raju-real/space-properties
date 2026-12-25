@@ -2,9 +2,10 @@
 @section('title', __('Properties') . ' · ' . setting('company_name'))
 
 @section('content')
-<div class="container py-4">
-    <h1 class="section-title h3 mb-3"><small>{{ __('Browse') }}</small>{{ request('purpose') === 'rent' ? __('Properties for Rent') : (request('purpose') === 'sale' ? __('Properties for Sale') : (request('purpose') ? __('Properties') . ' · ' . opt_label('property_purposes', request('purpose')) : (request('type') ? opt_label('property_types', request('type')) : __('All Properties')))) }}</h1>
-    <div class="card mb-3"><div class="card-body">
+@php $listTitle = request('purpose') === 'rent' ? __('Properties for Rent') : (request('purpose') === 'sale' ? __('Properties for Sale') : (request('purpose') ? __('Properties') . ' · ' . opt_label('property_purposes', request('purpose')) : (request('type') ? opt_label('property_types', request('type')) : __('All Properties')))); @endphp
+@include('site._banner', ['title' => $listTitle, 'subtitle' => __('Every listing is checked by our team. Use the filters to find the right property for you.')])
+<div class="container py-5">
+    <div class="card mb-4 border-0 shadow-sm rounded-4" data-reveal="up"><div class="card-body p-3 p-lg-4">
         @include('site._search')
         <div class="d-flex flex-wrap gap-2 mt-2 align-items-center small">
             <form method="GET" class="d-flex gap-2 align-items-center">
@@ -24,9 +25,9 @@
         </div>
     </div></div>
 
-    <div class="row g-3">
+    <div class="row g-4" data-reveal-group="0.06">
         @forelse($properties as $p)
-            <div class="col-md-6 col-lg-4">@include('site._card')</div>
+            <div class="col-md-6 col-lg-4" data-reveal="up">@include('site._card')</div>
         @empty
             <div class="col-12"><div class="card">@include('partials.empty', ['icon' => 'bi-house-x', 'title' => __('No matching properties'), 'text' => __('Try a different area, type or budget — or contact us with your requirement.')])</div></div>
         @endforelse

@@ -28,7 +28,7 @@ class PropertyMedia extends Model
         if ($this->url) return $this->url;
         if ($this->disk === 'uploads') return asset('uploads/' . $this->path);
 
-        return route('admin.media.download', $this->id);
+        return route('admin.media.download', $this);
     }
 
     public function isImageFile(): bool

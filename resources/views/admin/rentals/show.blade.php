@@ -32,7 +32,7 @@
             <div class="card-header"><span class="title"><i class="bi bi-house"></i>{{ __('Property & Owner') }}</span></div>
             <div class="card-body">
                 @if($p)
-                <div class="d-flex gap-2 mb-2"><img src="{{ $p->coverUrl() }}" class="thumb" alt=""><div><a href="{{ route('admin.properties.show', $p) }}" class="fw-600">{{ $p->title }}</a><div class="cell-sub">{{ $p->code }} · {{ $p->location }}</div></div></div>
+                <div class="d-flex gap-2 mb-2">@include('partials.property-thumb', ['p' => $p, 'class' => 'thumb'])<div>@if(can_open($p))<a href="{{ route('admin.properties.show', $p) }}" class="fw-600">{{ $p->title }}</a>@else<span class="fw-600">{{ $p->title }}</span>@endif <div class="cell-sub">{{ $p->code }} · {{ $p->location }}</div></div></div>
                 <dl class="detail-list">
                     <dt>{{ __('Owner') }}</dt><dd>{{ $p->owner_name ?: '-' }}</dd>
                     <dt>{{ __('Owner Mobile') }}</dt><dd>@if($p->owner_mobile)<a href="tel:{{ $p->owner_mobile }}">{{ $p->owner_mobile }}</a>@else - @endif</dd>
@@ -45,7 +45,7 @@
             <div class="card-body">
                 @if($t)
                 <dl class="detail-list">
-                    <dt>{{ __('Name') }}</dt><dd><a href="{{ route('admin.clients.show', $t) }}">{{ $t->name }}</a> <span class="cell-sub">{{ $t->code }}</span></dd>
+                    <dt>{{ __('Name') }}</dt><dd>@if(can_open($t))<a href="{{ route('admin.clients.show', $t) }}">{{ $t->name }}</a>@else<span>{{ $t->name }}</span>@endif  <span class="cell-sub">{{ $t->code }}</span></dd>
                     <dt>{{ __('Mobile') }}</dt><dd><a href="tel:{{ $t->mobile }}">{{ $t->mobile }}</a> @if($t->whatsappLink())<a href="{{ $t->whatsappLink() }}" target="_blank" class="text-success ms-1"><i class="bi bi-whatsapp"></i></a>@endif</dd>
                     <dt>{{ __('Agreement') }}</dt><dd>{{ dt($rental->start_date) }} → {{ $rental->end_date ? dt($rental->end_date) : __('Open') }}</dd>
                     <dt>{{ __('Rent due day') }}</dt><dd>{{ $rental->rent_due_day }}</dd>
@@ -74,7 +74,7 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.rentals.payments.store', $rental) }}" class="row g-2 align-items-end">
                     @csrf
-                    <div class="col-6 col-md-3"><label class="form-label">{{ __('Month') }} <span class="req">*</span></label><input type="month" name="month" value="{{ old('month', now()->format('Y-m')) }}" class="form-control" required></div>
+                    <div class="col-6 col-md-3"><label class="form-label">{{ __('Month') }} <span class="req">*</span></label><input placeholder="{{ __('Select month') }}" type="month" name="month" value="{{ old('month', now()->format('Y-m')) }}" class="form-control" required></div>
                     @include('partials.field', ['name' => 'amount', 'label' => __('Amount'), 'type' => 'number', 'value' => $rental->monthly_rent, 'required' => true, 'col' => 'col-6 col-md-3'])
                     @include('partials.field', ['name' => 'paid_at', 'label' => __('Paid on'), 'type' => 'date', 'value' => today(), 'required' => true, 'col' => 'col-6 col-md-3'])
                     @include('partials.field', ['name' => 'method', 'label' => __('Method'), 'type' => 'select', 'options' => opts('payment_methods'), 'value' => 'cash', 'empty' => false, 'col' => 'col-6 col-md-3'])

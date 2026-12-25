@@ -70,7 +70,7 @@
                 <li class="wo-row" data-sort-id="{{ $p->unique_id }}" @if($featuredTab) data-cutoff="{{ __('Below this line: not shown on the home page') }}" @endif>
                     <span class="wo-handle" data-drag-handle title="{{ __('Drag to move') }}" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
                     <span class="wo-pos" data-wo-pos>{{ $loop->iteration }}</span>
-                    <img src="{{ $p->coverUrl() }}" alt="" class="wo-thumb" loading="lazy" draggable="false">
+                    @include('partials.property-thumb', ['p' => $p, 'class' => 'wo-thumb', 'attrs' => 'draggable="false"'])
                     <div class="wo-main">
                         <div class="fw-600 text-truncate">{{ $p->title }}
                             @if($p->{$column} === null && $unarranged < $properties->count())<span class="badge badge-soft-warning ms-1">{{ __('New') }}</span>@endif

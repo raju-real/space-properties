@@ -15,7 +15,7 @@ class LookupOption extends Model
 
     private const CACHE = 'crm_lookup_options';
 
-    protected $fillable = ['list', 'key', 'label_en', 'label_bn', 'icon', 'sort', 'is_active', 'is_system'];
+    protected $fillable = ['list', 'key', 'short_code', 'label_en', 'label_bn', 'icon', 'sort', 'is_active', 'is_system'];
 
     protected $casts = ['is_active' => 'boolean', 'is_system' => 'boolean'];
 
@@ -31,18 +31,18 @@ class LookupOption extends Model
      * Replaces the config/crm.php defaults with the stored lists, once per request:
      *   crm.<list>          active options  key => English label (used by forms & validation)
      *   crm.<list>_all      all options     key => English label (labels of old records)
-     *   crm.option_meta     Bengali label and icon per key
+     *   crm.option_meta     Bengali label, icon and short code per key
      */
     public static function applyToConfig(): void
     {
         $rows = Cache::rememberForever(self::CACHE, fn () => static::orderBy('sort')->orderBy('id')
-            ->get(['list', 'key', 'label_en', 'label_bn', 'icon', 'is_active'])->toArray());
+            ->get(['list', 'key', 'short_code', 'label_en', 'label_bn', 'icon', 'is_active'])->toArray());
 
         foreach (collect($rows)->groupBy('list') as $list => $items) {
             config([
                 "crm.$list" => $items->where('is_active', true)->pluck('label_en', 'key')->all(),
                 "crm.{$list}_all" => $items->pluck('label_en', 'key')->all(),
-                "crm.option_meta.$list" => $items->mapWithKeys(fn ($i) => [$i['key'] => ['bn' => $i['label_bn'], 'icon' => $i['icon']]])->all(),
+                "crm.option_meta.$list" => $items->mapWithKeys(fn ($i) => [$i['key'] => ['bn' => $i['label_bn'], 'icon' => $i['icon'], 'code' => $i['short_code']]])->all(),
             ]);
         }
     }

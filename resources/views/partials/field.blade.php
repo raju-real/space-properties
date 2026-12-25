@@ -25,7 +25,15 @@
     $invalid = $errors->has($dotName) ? ' is-invalid' : '';
     $plainLabel = trim(strip_tags((string) ($label ?? '')));
     if (! isset($placeholder)) {
-        $placeholder = $plainLabel === '' ? '' : (in_array($type, ['number', 'money']) ? '0' : (in_array($type, ['date', 'datetime', 'time']) ? __('Select :label', ['label' => $plainLabel]) : __('Enter :label', ['label' => $plainLabel])));
+        $placeholder = match (true) {
+            $type === 'email' => 'name@example.com',
+            $type === 'tel' => '01XXXXXXXXX',
+            in_array($type, ['number', 'money']) => '0',
+            $plainLabel === '' => '',
+            in_array($type, ['date', 'datetime', 'time']) => __('Select :label', ['label' => $plainLabel]),
+            $type === 'textarea' => __('Write :label here...', ['label' => mb_strtolower($plainLabel)]),
+            default => __('Enter :label', ['label' => $plainLabel]),
+        };
     }
 @endphp
 <div class="{{ $col ?? 'col-md-6' }}">

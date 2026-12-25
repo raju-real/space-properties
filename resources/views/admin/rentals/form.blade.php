@@ -19,7 +19,7 @@
             <div class="row g-3">
                 @include('partials.property-select', ['selected' => $rental->property_id ? \App\Models\Property::withTrashed()->find($rental->property_id) : null, 'col' => 'col-md-6', 'all' => 1, 'priceTarget' => '#f_monthly_rent', 'help' => null])
                 @include('partials.client-select', ['name' => 'tenant_id', 'label' => __('Tenant (client)'), 'selected' => $rental->tenant_id ? \App\Models\Client::find($rental->tenant_id) : null, 'col' => 'col-md-6'])
-                <div class="col-12 small text-muted"><i class="bi bi-info-circle me-1"></i>{{ __('Owner (landlord) details are taken from the property record. Tenant not in the list?') }} <a href="{{ route('admin.clients.create', ['type' => 'tenant']) }}" target="_blank">{{ __('Add new client') }}</a></div>
+                <div class="col-12 small text-muted"><i class="bi bi-info-circle me-1"></i>{{ __('Owner (landlord) details are taken from the property record.') }} @if(auth()->user()->canAccess('clients')){{ __('Tenant not in the list?') }} <a href="{{ route('admin.clients.create', ['type' => 'tenant']) }}" target="_blank">{{ __('Add new client') }}</a>@endif</div>
             </div>
             <div class="form-section mt-4">{{ __('Rent & agreement') }}</div>
             <div class="row g-3">

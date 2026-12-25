@@ -66,6 +66,39 @@ if (! function_exists('opt_label')) {
     }
 }
 
+if (! function_exists('site_text')) {
+    /** Website text from Settings -> Website content, or its translated default (config crm.site_content) */
+    function site_text(string $key): string
+    {
+        $value = setting($key);
+        if ($value !== null && $value !== '') return (string) $value;
+
+        return __((string) config("crm.site_content.$key", ''));
+    }
+}
+
+if (! function_exists('site_testimonials')) {
+    /** Testimonials: one per line, "Name | Role | Words" */
+    function site_testimonials(): array
+    {
+        $out = [];
+        foreach (preg_split('/\r?\n/', site_text('testimonials')) as $line) {
+            $parts = array_map('trim', explode('|', $line));
+            if (count($parts) >= 3 && $parts[0] !== '' && $parts[2] !== '') $out[] = ['name' => $parts[0], 'role' => $parts[1], 'text' => implode(' | ', array_slice($parts, 2))];
+        }
+
+        return $out;
+    }
+}
+
+if (! function_exists('opt_code')) {
+    /** Short code of an option, e.g. F for the Flat property type (used to build property ids) */
+    function opt_code(string $list, ?string $key): ?string
+    {
+        return config("crm.option_meta.$list.$key.code") ?: null;
+    }
+}
+
 if (! function_exists('opt_icon')) {
     /** Bootstrap icon of an option (property types) */
     function opt_icon(string $list, ?string $key, string $default = 'bi-house'): string
@@ -104,7 +137,7 @@ if (! function_exists('status_color')) {
             'pending' => 'warning', 'completed' => 'success', 'confirmed' => 'primary',
             'scheduled' => 'primary', 'rescheduled' => 'warning', 'no_show' => 'danger',
             'not_interested' => 'danger', 'undecided' => 'secondary',
-            'due' => 'danger', 'partial' => 'warning', 'paid' => 'success',
+            'due' => 'danger', 'partial' => 'warning', 'paid' => 'success', 'read' => 'info', 'converted' => 'success',
             'active' => 'success', 'ended' => 'secondary', 'done' => 'success', 'occupied' => 'danger', 'vacant' => 'success',
             'low' => 'secondary', 'normal' => 'info', 'high' => 'warning', 'urgent' => 'danger',
             'success' => 'success', 'failed' => 'danger', 'pass' => 'success', 'fail' => 'danger',
@@ -314,5 +347,26 @@ if (! function_exists('uid_url_with')) {
         $q = array_filter(array_merge(uid_query(), $params), fn ($v) => $v !== null);
 
         return request()->url() . ($q ? '?' . \Illuminate\Support\Arr::query($q) : '');
+    }
+}
+if (! function_exists('can_open')) {
+    /**
+     * Can the logged-in user open this record's page? Same rules as the controllers: the role must have the module,
+     * and for staff-owned records (clients, leads, bookings ...) a restricted user must be its assignee or creator.
+     * Use it before linking from one module to another: <a> when true, plain text when false.
+     */
+    function can_open($model): bool
+    {
+        $user = auth()->user();
+        if (! $model || ! $user) return false;
+        $base = class_basename($model);
+        $module = ['Client' => 'clients', 'Property' => 'properties', 'Lead' => 'leads', 'Booking' => 'bookings', 'Rental' => 'rentals',
+            'Requirement' => 'requirements', 'Inquiry' => 'inquiries', 'FollowUp' => 'followups', 'SiteVisit' => 'site_visits',
+            'Building' => 'buildings', 'Tenant' => 'buildings', 'Lease' => 'buildings', 'ContactMessage' => 'messages'][$base] ?? null;
+        if ($module && ! $user->canAccess($module)) return false;
+        if ($user->seesAllRecords()) return true;
+        if ($base === 'Inquiry') return in_array($user->id, [(int) $model->received_by, (int) $model->created_by], true);
+
+        return ! in_array($base, ['Client', 'Lead', 'Booking', 'Requirement', 'FollowUp', 'SiteVisit'], true) || $model->isVisibleTo($user);
     }
 }

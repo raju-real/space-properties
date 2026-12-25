@@ -6,11 +6,15 @@ use App\Http\Controllers\Concerns\HandlesDocuments;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Document;
+use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
-/** Titled private documents of tenants, agreements and buildings (Building Management module) */
+/**
+ * Titled private documents of tenants, agreements, buildings (Building Management module) and properties
+ * (Super Admin, Manager and the staff member the property is assigned to).
+ */
 class DocumentController extends Controller
 {
     use HandlesDocuments;
@@ -21,7 +25,9 @@ class DocumentController extends Controller
             'owner_type' => ['required', Rule::in(array_keys(Document::OWNERS))],
             'owner_id' => ['required', 'string', 'regex:/^[a-z]{10}$/'], // the owner's unique_id
         ] + $this->documentRules(), $this->documentMessages());
-        $owner = Document::OWNERS[$data['owner_type']]::where('unique_id', $data['owner_id'])->firstOrFail();
+        $model = Document::OWNERS[$data['owner_type']];
+        $owner = (method_exists($model, 'bootSoftDeletes') ? $model::withTrashed() : $model::query())->where('unique_id', $data['owner_id'])->firstOrFail();
+        $this->authorizeOwner($owner);
 
         $count = $this->saveDocuments($request, $owner);
         if ($count) ActivityLog::record('documents_uploaded', $owner, $count . ' document(s) uploaded');
@@ -31,6 +37,7 @@ class DocumentController extends Controller
 
     public function download(Request $request, Document $document)
     {
+        $this->authorizeOwner($document->documentable);
         abort_unless(Storage::disk($document->disk)->exists($document->path), 404);
         $name = $document->title . '.' . pathinfo((string) $document->path, PATHINFO_EXTENSION);
 
@@ -42,6 +49,7 @@ class DocumentController extends Controller
 
     public function update(Request $request, Document $document)
     {
+        $this->authorizeOwner($document->documentable);
         $document->update($request->validate(['title' => 'required|string|max:150']));
 
         return back()->with('success', __('Saved.'));
@@ -49,9 +57,23 @@ class DocumentController extends Controller
 
     public function destroy(Document $document)
     {
+        $this->authorizeOwner($document->documentable);
         ActivityLog::record('document_deleted', $document->documentable, 'Deleted document ' . $document->title);
         $document->delete();
 
         return back()->with('success', __('File deleted.'));
+    }
+
+    /** Property documents: Admin, Manager and the assigned staff member. The others: the Building Management module. */
+    private function authorizeOwner(?\Illuminate\Database\Eloquent\Model $owner): void
+    {
+        abort_unless($owner, 404);
+        $user = auth()->user();
+        if ($owner instanceof Property) {
+            abort_unless($user->canAccess('properties') && $owner->canViewDocuments($user), 403, __('Only Admin, Manager and the assigned staff member can access property documents.'));
+
+            return;
+        }
+        abort_unless($user->canAccess('buildings'), 403);
     }
 }

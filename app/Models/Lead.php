@@ -17,7 +17,7 @@ class Lead extends Model
     protected static string $codePrefix = 'LD';
 
     protected $fillable = [
-        'client_id', 'property_id', 'requirement_id', 'stage', 'source', 'expected_value', 'notes', 'lost_reason',
+        'client_id', 'property_id', 'requirement_id', 'stage', 'priority', 'source', 'expected_value', 'notes', 'lost_reason',
         'stage_changed_at', 'assigned_to', 'created_by',
     ];
 
@@ -41,4 +41,5 @@ class Lead extends Model
 
     public function stageLabel(): string { return self::optionLabel('lead_stages', $this->stage); }
     public function sourceLabel(): string { return self::optionLabel('sources', $this->source); }
+    public function priorityLabel(): string { return self::optionLabel('lead_priorities', $this->priority); }
 }

@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * php artisan db:seed                     -> creates the Super Admin account only
-     * php artisan db:seed --class=DemoSeeder  -> adds demo staff, properties, clients etc. (for training)
+     * php artisan crm:demo-reset             -> backup, wipe everything and load the demo data (DemoDataSeeder)
      */
     public function run()
     {

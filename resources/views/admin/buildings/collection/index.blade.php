@@ -25,7 +25,7 @@
         <div class="col-12 col-md-auto">
             <div class="input-group month-nav">
                 <a href="{{ $nav($m->copy()->subMonth()->format('Y-m')) }}" class="btn btn-light" title="{{ __('Previous month') }}"><i class="bi bi-chevron-left"></i></a>
-                <input type="month" name="month" value="{{ $month }}" class="form-control" onchange="this.form.submit()" aria-label="{{ __('Month') }}">
+                <input placeholder="{{ __('Select month') }}" type="month" name="month" value="{{ $month }}" class="form-control" onchange="this.form.submit()" aria-label="{{ __('Month') }}">
                 <a href="{{ $nav($m->copy()->addMonth()->format('Y-m')) }}" class="btn btn-light" title="{{ __('Next month') }}"><i class="bi bi-chevron-right"></i></a>
             </div>
         </div>

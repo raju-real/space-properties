@@ -39,8 +39,8 @@
             <select name="received_by" class="form-select"><option value="">{{ __('Received by (all)') }}</option>
                 @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('received_by') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions')
     </div>
 </form>
@@ -62,14 +62,14 @@
             @forelse($inquiries as $i)
                 <tr>
                     <td class="td-main text-nowrap"><span class="fw-600">{{ $i->inquiry_at->format('d M Y') }}</span> <span class="cell-sub">{{ $i->inquiry_at->format('h:i A') }}</span><div><span class="code-pill">{{ $i->code }}</span></div></td>
-                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $i->client) }}" class="fw-600">{{ optional($i->client)->name }}</a><div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
-                    <td data-label="{{ __('Property') }}"><a href="{{ route('admin.properties.show', $i->property) }}">{{ optional($i->property)->code }}</a><div class="cell-sub text-truncate" style="max-width:200px">{{ optional($i->property)->title }}</div></td>
+                    <td data-label="{{ __('Client') }}">@if(can_open($i->client))<a href="{{ route('admin.clients.show', $i->client) }}" class="fw-600">{{ optional($i->client)->name }}</a>@else<span class="fw-600">{{ optional($i->client)->name }}</span>@endif <div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
+                    <td data-label="{{ __('Property') }}">@if(can_open($i->property))<a href="{{ route('admin.properties.show', $i->property) }}">{{ optional($i->property)->code }}</a>@else<span>{{ optional($i->property)->code }}</span>@endif <div class="cell-sub text-truncate" style="max-width:200px">{{ optional($i->property)->title }}</div></td>
                     <td data-label="{{ __('Source') }}">{{ $i->sourceLabel() }}</td>
                     <td data-label="{{ __('Received By') }}" class="small">{{ optional($i->receiver)->name ?? __('Website') }}</td>
                     <td data-label="{{ __('Interest') }}">{!! badge($i->interest_status, $i->interestLabel()) !!}</td>
                     <td data-label="{{ __('Notes') }}" class="small text-muted" style="max-width:220px">{{ \Illuminate\Support\Str::limit($i->notes, 80) }}</td>
                     <td class="td-actions text-end text-nowrap">
-                        <a href="{{ route('admin.inquiries.edit', $i) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ route('admin.inquiries.edit', $i) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.inquiries.destroy', $i)])
                     </td>
                 </tr>

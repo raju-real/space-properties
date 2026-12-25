@@ -27,8 +27,8 @@
                 <tr>
                     <td class="td-main">
                         <div class="d-flex gap-2 align-items-center">
-                            <img src="{{ $p->coverUrl() }}" class="thumb" alt="">
-                            <div><a href="{{ route('admin.properties.show', $p) }}" class="cell-title">{{ $p->title }}</a><div class="cell-sub"><span class="code-pill">{{ $p->code }}</span> {{ $p->location }}</div></div>
+                            @include('partials.property-thumb', ['p' => $p, 'class' => 'thumb'])
+                            <div>@if(can_open($p))<a href="{{ route('admin.properties.show', $p) }}" class="cell-title">{{ $p->title }}</a>@else<span class="cell-title">{{ $p->title }}</span>@endif <div class="cell-sub"><span class="code-pill">{{ $p->code }}</span> {{ $p->location }}</div></div>
                         </div>
                     </td>
                     <td data-label="{{ __('Status') }}">{!! badge($p->status, $p->statusLabel()) !!}</td>

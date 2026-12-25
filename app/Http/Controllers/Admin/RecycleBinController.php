@@ -14,6 +14,7 @@ class RecycleBinController extends Controller
         'requirements' => [\App\Models\Requirement::class, 'Requirements'],
         'inquiries' => [\App\Models\Inquiry::class, 'Inquiries'],
         'leads' => [\App\Models\Lead::class, 'Leads'],
+        'contact_messages' => [\App\Models\ContactMessage::class, 'Website Messages'],
         'follow_ups' => [\App\Models\FollowUp::class, 'Follow-ups'],
         'site_visits' => [\App\Models\SiteVisit::class, 'Site Visits'],
         'bookings' => [\App\Models\Booking::class, 'Bookings'],

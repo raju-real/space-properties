@@ -34,10 +34,18 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <div class="main-photo"><img src="{{ $property->coverUrl() }}" id="mainPhoto" alt=""></div>
-                        @if($property->photos->count() > 1)
+                        {{-- the thumbnail first (photo or video), then the photos --}}
+                        @php $tVideo = $property->thumbnailIsVideo(); @endphp
+                        <div class="main-photo" data-main-media>
+                            @if($tVideo)<video src="{{ $property->thumbnailUrl() }}" data-main-video controls muted playsinline preload="metadata"></video>@endif
+                            <img src="{{ $property->coverUrl() }}" data-main-img alt="" @if($tVideo) hidden @endif>
+                        </div>
+                        @if(! $property->thumbnail)<div class="small text-danger mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ __('No thumbnail yet. Add one on the edit page: it is shown first on the website.') }}</div>@endif
+                        @if($property->photos->count() + ($property->thumbnail ? 1 : 0) > 1)
                             <div class="thumbs">
-                                @foreach($property->photos as $ph)<img src="{{ $ph->url() }}" alt="" onclick="document.getElementById('mainPhoto').src=this.src">@endforeach
+                                @if($tVideo)<span class="thumb-play"><video src="{{ $property->thumbnailUrl() }}#t=0.1" class="thumb-video" muted preload="metadata" data-show-video title="{{ __('Thumbnail') }}"></video></span>
+                                @elseif($property->thumbnail)<img src="{{ $property->thumbnailUrl() }}" alt="" data-show-img title="{{ __('Thumbnail') }}">@endif
+                                @foreach($property->photos as $ph)<img src="{{ $ph->url() }}" alt="" data-show-img>@endforeach
                             </div>
                         @endif
                     </div>
@@ -90,7 +98,7 @@
                     <div><dt>{{ __('Commission') }}</dt><dd>{{ $property->commissionLabel() }}@if($property->commission_note)<div class="small text-muted">{{ $property->commission_note }}</div>@endif</dd></div>
                     <div><dt>{{ __('Responsible Staff') }}</dt><dd>{{ optional($property->assignee)->name ?? '-' }}</dd></div>
                     <div><dt>{{ __('Added') }}</dt><dd>{{ dt($property->created_at) }} · {{ optional($property->creator)->name }}</dd></div>
-                    @if($property->activeRental)<div><dt>{{ __('Current Tenant') }}</dt><dd><a href="{{ route('admin.rentals.show', $property->activeRental) }}">{{ optional($property->activeRental->tenant)->name }}</a></dd></div>@endif
+                    @if($property->activeRental)<div><dt>{{ __('Current Tenant') }}</dt><dd>@if(can_open($property->activeRental))<a href="{{ route('admin.rentals.show', $property->activeRental) }}">{{ optional($property->activeRental->tenant)->name }}</a>@else{{ optional($property->activeRental->tenant)->name }}@endif</dd></div>@endif
                 </dl>
                 @if($property->description)
                     <hr><div class="small text-muted fw-600 text-uppercase mb-1">{{ __('Description') }}</div>
@@ -118,7 +126,7 @@
                         @forelse($property->inquiries as $i)
                             <tr>
                                 <td data-label="{{ __('Date') }}" class="text-nowrap">{{ dt($i->inquiry_at, true) }}</td>
-                                <td class="td-main"><a href="{{ route('admin.clients.show', $i->client) }}" class="fw-600">{{ optional($i->client)->name }}</a><div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
+                                <td class="td-main">@if(can_open($i->client))<a href="{{ route('admin.clients.show', $i->client) }}" class="fw-600">{{ optional($i->client)->name }}</a>@else<span class="fw-600">{{ optional($i->client)->name }}</span>@endif<div class="cell-sub">{{ optional($i->client)->code }} · {{ optional($i->client)->mobile }}</div></td>
                                 <td data-label="{{ __('Source') }}">{{ $i->sourceLabel() }}</td>
                                 <td data-label="{{ __('Received By') }}">{{ optional($i->receiver)->name }}</td>
                                 <td data-label="{{ __('Interest') }}">{!! badge($i->interest_status, $i->interestLabel()) !!}</td>
@@ -136,7 +144,7 @@
                         <tbody>
                         @forelse($property->leads as $l)
                             <tr>
-                                <td class="td-main"><a href="{{ route('admin.leads.show', $l) }}" class="code-pill">{{ $l->code }}</a></td>
+                                <td class="td-main">@if(can_open($l))<a href="{{ route('admin.leads.show', $l) }}" class="code-pill">{{ $l->code }}</a>@else<span class="code-pill">{{ $l->code }}</span>@endif</td>
                                 <td data-label="{{ __('Client') }}">{{ optional($l->client)->name }}</td>
                                 <td data-label="{{ __('Stage') }}">{!! badge($l->stage, $l->stageLabel()) !!}</td>
                                 <td data-label="{{ __('Staff') }}">{{ optional($l->assignee)->name }}</td>
@@ -172,7 +180,7 @@
                         <tbody>
                         @forelse($property->bookings as $b)
                             <tr>
-                                <td class="td-main"><a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a></td>
+                                <td class="td-main">@if(can_open($b))<a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a>@else<span class="code-pill">{{ $b->code }}</span>@endif</td>
                                 <td data-label="{{ __('Client') }}">{{ optional($b->client)->name }}</td>
                                 <td data-label="{{ __('Date') }}">{{ dt($b->booking_date) }}</td>
                                 <td data-label="{{ __('Agreed Price') }}">{{ money($b->agreed_price) }}</td>
@@ -268,32 +276,28 @@
         </div>
         @endif
 
-        <div class="card">
-            <div class="card-header"><span class="title"><i class="bi bi-file-earmark-lock"></i>{{ __('Documents') }} ({{ $property->documents->count() }})</span></div>
-            @if($property->canViewDocuments(auth()->user()))
-            <div class="list-group list-group-flush">
-                @foreach($property->documents as $d)
-                    <div class="list-group-item d-flex align-items-center gap-2">
-                        <i class="bi bi-file-earmark-{{ str_contains((string) $d->mime, 'pdf') ? 'pdf text-danger' : 'text' }} fs-5"></i>
-                        <a href="{{ route('admin.media.download', $d) }}" target="_blank" class="flex-grow-1 small text-truncate">{{ $d->original_name }}</a>
-                        <span class="small-xs text-muted">{{ human_size($d->size) }}</span>
-                        <form method="POST" action="{{ route('admin.media.destroy', $d) }}" data-confirm="{{ __('Delete this file?') }}">@csrf @method('DELETE')
-                            <button class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button></form>
-                    </div>
-                @endforeach
-            </div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('admin.properties.media.store', $property) }}" enctype="multipart/form-data" class="d-flex gap-2">
-                    @csrf
-                    <input type="file" name="documents[]" class="form-control form-control-sm" multiple required>
-                    <button class="btn btn-sm btn-primary" data-loading="..."><i class="bi bi-upload"></i></button>
-                </form>
-                <div class="form-text">{{ __('Documents are private: only Admin, Manager and the assigned staff member can open them.') }}</div>
-            </div>
-            @else
-            <div class="card-body small text-muted"><i class="bi bi-lock me-1"></i>{{ __('Only Admin, Manager and the assigned staff member can access property documents.') }}</div>
-            @endif
-        </div>
+        @if($property->canViewDocuments(auth()->user()))
+            @include('partials.documents', ['documents' => $property->documents, 'owner' => $property, 'ownerType' => 'property', 'title' => __('Property Documents'),
+                'note' => __('Documents are private: only Admin, Manager and the assigned staff member can open them.'),
+                'suggestions' => \App\Models\Property::documentTitles(), 'placeholder' => __('e.g. Deed (Dolil)')])
+        @else
+            <div class="card"><div class="card-header"><span class="title"><i class="bi bi-file-earmark-lock"></i>{{ __('Property Documents') }} ({{ $property->documents->count() }})</span></div>
+                <div class="card-body small text-muted"><i class="bi bi-lock me-1"></i>{{ __('Only Admin, Manager and the assigned staff member can access property documents.') }}</div></div>
+        @endif
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// main view: a strip tile shows its photo, or plays the video thumbnail
+document.addEventListener('click', e => {
+    const t = e.target.closest('[data-show-img], [data-show-video]');
+    if (!t) return;
+    const box = document.querySelector('[data-main-media]'), img = box.querySelector('[data-main-img]'), video = box.querySelector('[data-main-video]');
+    if (t.matches('[data-show-video]')) { img.hidden = true; video.hidden = false; video.play().catch(() => {}); return; }
+    if (video) { video.pause(); video.hidden = true; }
+    img.hidden = false; img.src = t.src;
+});
+</script>
+@endpush

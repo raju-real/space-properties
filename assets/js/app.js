@@ -67,6 +67,7 @@
             qaForm.list.value = btn.dataset.quickAdd;
             qaModalEl.querySelector('[data-qa-title]').textContent = btn.dataset.title;
             qaModalEl.querySelector('[data-qa-icon]').hidden = btn.dataset.icon !== '1';
+            qaModalEl.querySelector('[data-qa-short]').hidden = btn.dataset.short !== '1';
             qaModalEl.querySelector('[data-qa-preview]').className = 'bi bi-house';
             qaModal.show();
         });
@@ -77,6 +78,7 @@
             if (!qaForm.label_en.value.trim()) { qaForm.label_en.classList.add('is-invalid'); qaForm.label_en.nextElementSibling.textContent = SPM_LANG.required || ''; return; }
             const body = new FormData(qaForm);
             if (qaModalEl.querySelector('[data-qa-icon]').hidden) body.delete('icon');
+            if (qaModalEl.querySelector('[data-qa-short]').hidden) body.delete('short_code');
             const submit = qaForm.querySelector('[type=submit]');
             submit.disabled = true;
             try {
@@ -100,6 +102,7 @@
                         if (!same || [...sel.options].some(o => o.value === data.key)) return;
                         const opt = new Option(data.label, data.key);
                         if (data.icon) opt.dataset.icon = data.icon;
+                        if (data.short_code) opt.dataset.code = data.short_code;
                         sel.add(opt);
                     });
                     const existing = [...qaTarget.options].find(o => o.value === data.key);
@@ -115,6 +118,42 @@
             } finally { submit.disabled = false; }
         });
     }
+
+    // ---- Property ID: choosing a type fills in <short code>-<number>; an ID the admin typed is never overwritten ----
+    document.querySelectorAll('[data-code-from]').forEach(input => {
+        const select = document.querySelector(input.dataset.codeFrom);
+        if (!select) return;
+        const autoField = document.getElementById('f_code_auto'); // new property only
+        const fill = () => {
+            const opt = select.selectedOptions[0];
+            if (!opt || !opt.value) return;
+            const code = (opt.dataset.code || input.dataset.codeFallback || 'P') + '-' + input.dataset.codeNumber;
+            const current = input.value.trim().toUpperCase();
+            if (current !== '' && current !== (input.dataset.lastAuto || '').toUpperCase()) return; // typed by hand: keep it
+            input.value = code;
+            input.dataset.lastAuto = code;
+            if (autoField) autoField.value = code;
+            input.dispatchEvent(new Event('input', { bubbles: true })); // clears an old validation message
+        };
+        // Select2 fires jQuery's change event, which addEventListener does not hear
+        if (window.jQuery) jQuery(select).on('change', fill); else select.addEventListener('change', fill);
+        if (input.value.trim() === '') fill(); // a type already chosen (validation error, default)
+    });
+
+    // ---- Property thumbnail: preview the chosen photo or video before saving ----
+    document.addEventListener('change', e => {
+        const input = e.target.closest('[data-thumb-input]');
+        if (!input) return;
+        const box = document.querySelector(input.dataset.thumbInput);
+        const file = input.files && input.files[0];
+        if (!box || !file) return;
+        const url = URL.createObjectURL(file);
+        box.replaceChildren();
+        const el = document.createElement(file.type.startsWith('video/') ? 'video' : 'img');
+        el.src = url;
+        if (el.tagName === 'VIDEO') Object.assign(el, { muted: true, autoplay: true, loop: true, playsInline: true });
+        box.appendChild(el);
+    });
 
     // ---- Photo & video manager (admin/properties/_media): order, cover, caption, delete by AJAX ----
     document.querySelectorAll('[data-media-manager]').forEach(mgr => {
@@ -507,7 +546,7 @@
         const vis = document.createElement('input');
         vis.type = 'text';
         vis.className = input.className + ' dp-input';
-        vis.placeholder = input.placeholder || (T.pickDate || 'Select date');
+        vis.placeholder = input.placeholder || (kind === 'month' ? (T.pickMonth || 'Select month') : (T.pickDate || 'Select date'));
         vis.autocomplete = 'off';
         vis.setAttribute('inputmode', 'none');
         vis.id = (input.id || ('dp' + Math.random().toString(36).slice(2))) + '_dp';
@@ -760,7 +799,57 @@
     window.addEventListener('load', () => RT.forEach(rtLayout)); // images / fonts can change widths
 
     // ---- Bootstrap tooltips ----
-    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    // Every icon-only button / link (no visible text) gets a styled tooltip from its title or
+    // aria-label, created on first hover / focus, so rows added later by JS are covered too.
+    // [data-bs-toggle="tooltip"] always gets one; data-no-tip opts out; the sidebar has its own.
+    const TIP_SEL = 'a, button, .btn, [data-bs-toggle="tooltip"]';
+    const TIPS = new Set();
+    const tipText = el => (el.getAttribute('title') || el.getAttribute('data-bs-original-title') || el.getAttribute('data-bs-title') || el.getAttribute('aria-label') || '').trim();
+    function isIconOnly(el) {
+        if (!el.querySelector('i.bi, svg')) return false;
+        let text = el.innerText || '';
+        el.querySelectorAll('.badge').forEach(b => { text = text.replace(b.innerText, ''); });
+        return text.trim() === '';
+    }
+    function initTip(e) {
+        const el = e.target.closest && e.target.closest(TIP_SEL);
+        if (!el || el.hasAttribute('data-no-tip') || el.closest('.side-nav, .tooltip')) return;
+        if (bootstrap.Tooltip.getInstance(el)) return;
+        const text = tipText(el);
+        if (!text || !(el.matches('[data-bs-toggle="tooltip"]') || isIconOnly(el))) return;
+        if (!el.getAttribute('aria-label') && !el.innerText.trim()) el.setAttribute('aria-label', text);
+        const tip = new bootstrap.Tooltip(el, {
+            title: text, customClass: 'spm-tip', container: 'body', trigger: 'hover focus',
+            placement: el.dataset.bsPlacement || 'top', delay: { show: 80, hide: 40 }, fallbackPlacements: ['top', 'bottom', 'left', 'right'],
+        });
+        TIPS.add(tip);
+        if (e.type === 'focusin' ? el.matches(':focus-visible') : true) tip.show();
+    }
+    document.addEventListener('mouseover', initTip);
+    document.addEventListener('focusin', initTip);
+    // a click opens a modal / dropdown / new page: never leave a tooltip hanging
+    document.addEventListener('click', () => TIPS.forEach(t => { if (t._element && t._element.isConnected) t.hide(); else { t.dispose(); TIPS.delete(t); } }), true);
+    document.addEventListener('show.bs.dropdown', e => bootstrap.Tooltip.getInstance(e.target)?.hide());
+
+    // ---- Dropdowns that open on hover (header "Quick add"); click / tap still works ----
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll('.hover-dropdown').forEach(wrap => {
+            const btn = wrap.querySelector('[data-bs-toggle="dropdown"]');
+            if (!btn) return;
+            const dd = bootstrap.Dropdown.getOrCreateInstance(btn);
+            let timer;
+            wrap.addEventListener('mouseenter', () => { clearTimeout(timer); dd.show(); });
+            wrap.addEventListener('mouseleave', () => { clearTimeout(timer); timer = setTimeout(() => dd.hide(), 180); });
+            wrap.addEventListener('shown.bs.dropdown', () => wrap.classList.add('open'));
+            wrap.addEventListener('hidden.bs.dropdown', () => wrap.classList.remove('open'));
+        });
+        // already open from hover: a click on its button keeps it open instead of toggling it shut
+        // (window capture runs before Bootstrap's own capture listener on document)
+        window.addEventListener('click', e => {
+            const btn = e.target.closest && e.target.closest('.hover-dropdown > [data-bs-toggle="dropdown"]');
+            if (btn && btn.classList.contains('show')) { e.preventDefault(); e.stopPropagation(); }
+        }, true);
+    }
 
     // ---- Remember active tab on detail pages ----
     document.querySelectorAll('[data-remember-tab] button[data-bs-toggle="tab"]').forEach(btn => {

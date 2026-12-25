@@ -5,7 +5,7 @@
 @php $u = auth()->user(); $stages = array_keys(config('crm.lead_stages')); $pos = array_search($lead->stage, $stages); @endphp
 <div class="page-head">
     <div>
-        <h1>{{ __('Lead') }} <span class="code-pill fs-6 align-middle">{{ $lead->code }}</span> {!! badge($lead->stage, $lead->stageLabel()) !!}</h1>
+        <h1>{{ __('Lead') }} <span class="code-pill fs-6 align-middle">{{ $lead->code }}</span> {!! badge($lead->stage, $lead->stageLabel()) !!} @include('partials.priority', ['key' => $lead->priority, 'class' => 'fs-6 align-middle'])</h1>
         <div class="crumbs"><a href="{{ route('admin.leads.index') }}">{{ __('Leads') }}</a> / {{ $lead->code }}</div>
     </div>
     <div class="d-flex gap-2 flex-wrap">
@@ -40,13 +40,14 @@
         <div class="card mb-3">
             <div class="card-body">
                 <dl class="detail-list" style="grid-template-columns:1fr 1fr">
-                    <div><dt>{{ __('Client') }}</dt><dd><a href="{{ route('admin.clients.show', $lead->client) }}">{{ optional($lead->client)->name }}</a><div class="small text-muted">{{ optional($lead->client)->mobile }}</div></dd></div>
-                    <div><dt>{{ __('Property') }}</dt><dd>@if($lead->property)<a href="{{ route('admin.properties.show', $lead->property) }}">{{ $lead->property->code }}</a><div class="small text-muted">{{ $lead->property->title }}</div>@else - @endif</dd></div>
+                    <div><dt>{{ __('Client') }}</dt><dd>@if(can_open($lead->client))<a href="{{ route('admin.clients.show', $lead->client) }}">{{ optional($lead->client)->name }}</a>@else<span>{{ optional($lead->client)->name }}</span>@endif <div class="small text-muted">{{ optional($lead->client)->mobile }}</div></dd></div>
+                    <div><dt>{{ __('Property') }}</dt><dd>@if($lead->property)@if(can_open($lead->property))<a href="{{ route('admin.properties.show', $lead->property) }}">{{ $lead->property->code }}</a>@else<span>{{ $lead->property->code }}</span>@endif <div class="small text-muted">{{ $lead->property->title }}</div>@else - @endif</dd></div>
                     <div><dt>{{ __('Expected Value') }}</dt><dd>{{ $lead->expected_value ? money($lead->expected_value) : '-' }}</dd></div>
+                    <div><dt>{{ __('Priority') }}</dt><dd>{{ $lead->priorityLabel() ?: '-' }}</dd></div>
                     <div><dt>{{ __('Source') }}</dt><dd>{{ $lead->sourceLabel() ?: '-' }}</dd></div>
                     <div><dt>{{ __('Assigned To') }}</dt><dd>{{ optional($lead->assignee)->name ?? '-' }}</dd></div>
                     <div><dt>{{ __('Created') }}</dt><dd>{{ dt($lead->created_at) }}</dd></div>
-                    @if($lead->requirement)<div><dt>{{ __('Requirement') }}</dt><dd><a href="{{ route('admin.requirements.show', $lead->requirement) }}">{{ $lead->requirement->code }}</a></dd></div>@endif
+                    @if($lead->requirement)<div><dt>{{ __('Requirement') }}</dt><dd>@if(can_open($lead->requirement))<a href="{{ route('admin.requirements.show', $lead->requirement) }}">{{ $lead->requirement->code }}</a>@else<span>{{ $lead->requirement->code }}</span>@endif </dd></div>@endif
                 </dl>
                 @if($lead->notes)<div class="mt-3 small p-2 rounded-3" style="background:var(--spm-bg);white-space:pre-line">{{ $lead->notes }}</div>@endif
             </div>
@@ -62,7 +63,7 @@
                     <input type="hidden" name="property_id" value="{{ uid_of(\App\Models\Property::class, $lead->property_id) }}">
                     <input type="hidden" name="assigned_to" value="{{ uid_of(\App\Models\User::class, $lead->assigned_to) ?? $u->unique_id }}">
                     <input type="hidden" name="return_to" value="{{ url()->current() }}">
-                    <div class="col-7"><input type="datetime-local" name="follow_up_at" class="form-control form-control-sm" required value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
+                    <div class="col-7"><input placeholder="{{ __('Follow-up date') }}" type="datetime-local" name="follow_up_at" class="form-control form-control-sm" required value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
                     <div class="col-5"><select name="method" class="form-select form-select-sm">@foreach(opts('followup_methods') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                     <div class="col-12"><textarea name="note" rows="2" class="form-control form-control-sm" placeholder="{{ __('What to discuss?') }}"></textarea></div>
                     <div class="col-12"><button class="btn btn-sm btn-primary w-100">{{ __('Add follow-up') }}</button></div>

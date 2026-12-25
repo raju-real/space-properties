@@ -27,8 +27,8 @@
                 @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions')
     </div>
 </form>
@@ -45,7 +45,7 @@
             @forelse($bookings as $b)
                 <tr>
                     <td class="td-main"><a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a><div class="cell-sub">{{ dt($b->booking_date) }} @if($b->agreement_no)· {{ $b->agreement_no }}@endif</div></td>
-                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $b->client) }}" class="fw-600">{{ optional($b->client)->name }}</a><div class="cell-sub">{{ optional($b->client)->mobile }}</div></td>
+                    <td data-label="{{ __('Client') }}">@if($b->client && auth()->user()->canAccess('clients') && $b->client->isVisibleTo(auth()->user()))@if(can_open($b->client))<a href="{{ route('admin.clients.show', $b->client) }}" class="fw-600">{{ $b->client->name }}</a>@else<span class="fw-600">{{ $b->client->name }}</span>@endif @else<span class="fw-600">{{ optional($b->client)->name }}</span>@endif<div class="cell-sub">{{ optional($b->client)->mobile }}</div></td>
                     <td data-label="{{ __('Property') }}">{{ optional($b->property)->code }}<div class="cell-sub">{{ \Illuminate\Support\Str::limit(optional($b->property)->title, 28) }}</div></td>
                     <td data-label="{{ __('Agreed Price') }}" class="fw-600 text-nowrap">{{ money($b->agreed_price) }}</td>
                     <td data-label="{{ __('Paid') }}" class="text-success text-nowrap">{{ money($b->paidTotal()) }}</td>
@@ -53,8 +53,8 @@
                     <td data-label="{{ __('Booking') }}">{!! badge($b->status, $b->statusLabel()) !!}</td>
                     <td data-label="{{ __('Sale') }}">{!! badge($b->sale_status === 'sold' ? 'sold' : ($b->sale_status === 'cancelled' ? 'cancelled' : 'in_progress'), $b->saleStatusLabel()) !!}</td>
                     <td class="td-actions text-end text-nowrap">
-                        <a href="{{ route('admin.bookings.show', $b) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-eye"></i></a>
-                        <a href="{{ route('admin.bookings.edit', $b) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ route('admin.bookings.show', $b) }}" title="{{ __('View') }}" aria-label="{{ __('View') }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-eye"></i></a>
+                        <a href="{{ route('admin.bookings.edit', $b) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.bookings.destroy', $b)])
                     </td>
                 </tr>

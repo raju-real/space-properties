@@ -10,7 +10,7 @@ The **project root is the web root**. There is no `public/` folder: `index.php` 
 |---|---|
 | `config/crm.php` | **All business option lists**: roles, modules, default permissions, property types and statuses, lead stages, sources, payment methods, expense categories and so on. To add a new option, add it here and add its Bengali label to `lang/bn.json`. |
 | `app/helpers.php` | `money()` (Bangladeshi lakh grouping, ৳), `opts()`, `setting()`, `dt()`, `badge()`, `status_color()`, `human_size()`, `sort_link()` |
-| `app/Models/Concerns/` | `HasCode` (auto IDs such as PRP-00001), `LogsActivity` (activity log on create/update/delete/restore), `VisibleToUser` (record-level visibility), `Labels` |
+| `app/Models/Concerns/` | `HasCode` (auto IDs such as CLT-00001; a model may define `autoCode()`, as Property does for F-00001), `LogsActivity` (activity log on create/update/delete/restore), `VisibleToUser` (record-level visibility), `Labels` |
 | `app/Http/Middleware/` | `CheckModule` (`module:xyz` route middleware), `EnsureUserIsActive`, `SetLocale` |
 | `app/Http/Controllers/Admin/` | One controller per module. The base `Controller` provides `perPage()`, `applySort()`, `ensureCanDelete()`, `ensureVisible()` and `staffOptions()`. |
 | `app/Http/Controllers/Site/SiteController.php` | Public website and website inquiries |
@@ -49,6 +49,28 @@ The **project root is the web root**. There is no `public/` folder: `index.php` 
 - **Tables:** there are no card-style mobile tables. `assets/js/app.js` (`rtInit`/`rtLayout`) hides the right-most columns that do not fit and adds a **+** toggle that shows them in a child row below. The first column and the action column always stay. Use `data-rt-keep` (never hide), `data-rt-priority="n"` (a higher number is hidden later) on a `<th>`, or `data-rt-off` on the table. Call `spmTables(root)` after inserting a table by AJAX.
 - **Sidebar collapse:** `users.sidebar_collapsed` (PATCH `admin.profile.sidebar`) adds `body.sidebar-collapsed`. At 992px and wider, the bar is 76px wide. Groups (`[data-flyout]`) show their submenu as a fixed fly-out on hover or focus, and single links show their `data-tip` label.
 - **Menu:** the two-level sidebar is defined in `resources/views/layouts/admin.blade.php` (`$menu`). Each child has a `module`, so it appears only for roles that can open it. The Back button is automatic for `*.create`, `*.edit`, `*.show` and `*.receipt` routes, and returns to the last list URL, with its filters.
+
+### Property thumbnail and documents
+
+- **Thumbnail:** `properties.thumbnail` (a path on the public `uploads` disk) and `thumbnail_type` (`image` or `video`).
+  - It is required on create, and on update while the property has none (`PropertyController::thumbnailRules`). It is saved by `saveThumbnail()`, which deletes the old file.
+  - Show it with `@include('partials.property-thumb', ['p' => $p, 'class' => 'thumb'])`. Pass `'play' => true` to autoplay muted (website cards) or `'controls' => true`.
+  - `coverUrl()` is the image fallback: the image thumbnail, else the first photo, else a placeholder. Use it only where a picture is required. Never write `<img src="{{ $p->coverUrl() }}">` for a property, because a video thumbnail would be lost.
+  - The website gallery (`site/show`) builds `$slides` with the thumbnail first. The full-screen viewer is for image slides only.
+- **Documents:** property documents are titled `Document` rows (`documents` table, `documentable_type = 'property'`, files under `storage/app/private/documents/property/{id}`).
+  - They are uploaded through the "add more" rows (`partials.doc-rows`, `HandlesDocuments`) in the property form, or through `partials.documents` on the property page.
+  - `DocumentController` checks access per owner: property documents need `Property::canViewDocuments()`; tenant, agreement and building documents need the `buildings` module. Its routes are outside the buildings module group for that reason.
+  - Title suggestions: `Property::documentTitles()`.
+- **Permanent delete:** a property's `forceDeleting` hook removes the thumbnail, photos, videos and documents with their files.
+- **Blade note:** do not mix the inline `@php(...)` form with a later `@php ... @endphp` block in the same view. Blade then treats everything between them as PHP.
+
+### Property IDs and lead priority
+
+- **Property ID (`properties.code`):** built by `Property::autoCode()` from the short code of the property type (`lookup_options.short_code`, read with `opt_code('property_types', $key)`) and the record number. The Admin may type another value: it is uppercased, `[A-Z0-9-]`, and unique across all properties including archived ones. A blank value is rebuilt. A type change rebuilds it when it was still automatic (`hasAutoCode()`).
+  - **In the form:** each type option carries `data-code`. The ID input has `data-code-from="#f_type"`, `data-code-number` (the property id, or `Property::nextId()` on create) and `data-last-auto`. `app.js` fills `<code>-<number>` on type change unless the admin typed their own value.
+  - On create, the filled value is also sent as `code_auto`. If `code` still equals it, the server treats it as blank, so the `created` hook uses the real id and a wrong guess cannot clash.
+  - The quick-add JSON returns `short_code`, so a type added on the spot fills the ID too. Lists with `'short_code' => true` in `crm.dynamic_lists` show a short-code field; a blank one gets a free code (`freeShortCode()`). `/listings/PRP-n` redirects (301) to the new ID.
+- **Lead priority (`leads.priority`):** a dynamic list, `lead_priorities`. Filter with `?priority=key`. Badge: `@include('partials.priority', ['key' => $lead->priority])`; colour follows the option's position.
 
 ## Data cache (model / query cache)
 
@@ -101,6 +123,7 @@ Module key `buildings` (role permission matrix; by default Super Admin, Manager,
   - The dashboard has a card (`admin/buildings/_dashboard.blade.php`).
   - Global search covers tenants and buildings.
   - The property page shows linked buildings.
+
 ## Form validation and "Please wait" buttons
 
 `assets/js/forms.js` runs on every layout (admin, login and website) through `partials/form-scripts.blade.php`, which also passes the translated messages.
@@ -148,15 +171,27 @@ Module key `buildings` (role permission matrix; by default Super Admin, Manager,
   - `partials.field` converts select options automatically for fields listed in `uid_fields`.
   - In eager loads with a column list, include `unique_id`: `'client:id,unique_id,name'`.
 - **JSON / AJAX:** return `unique_id` as the `id`. Select2 lookups and drag-and-drop order lists send uids, and the controllers map them back to ids within the parent record.
-- **Business codes** such as PRP-00001, AGR-00001 and MR-000001 are separate from ids. They are shown and used as labels. Labels in the activity log use the code, or `unique_id` when the record has no code.
+- **Business codes** such as F-00001, AGR-00001 and MR-000001 are separate from ids. They are shown and used as labels. Labels in the activity log use the code, or `unique_id` when the record has no code.
 - **Cache:** lookups by `unique_id` go through the query cache like any other query. Any write bumps the table's cache version, so new records show up at once.
 - **Restore:** after importing a database backup, `BackupService::restore` runs `migrate --force`, so a backup taken before this change gets its `unique_id` columns back.
 - **Excluded tables:** framework tables (migrations, password_resets, failed_jobs, personal_access_tokens, ...) have no `unique_id`. The app never shows them.
+## Public website, content and contact messages
+
+- Layout `resources/views/layouts/site.blade.php`; pages `site/home`, `site/index` (listings), `site/show`, `site/about`, `site/contact`; shared sections `site/_banner`, `_stats`, `_why`, `_testimonials`, `_cta`, `_card`, `_search`.
+- Styles: `assets/css/site.css` (website only, loaded after `app.css`). Effects: `assets/js/site.js`. Add `data-reveal="up|left|right|zoom"` to fade an element in when it scrolls into view; put `data-reveal-group="0.1"` on the parent to stagger its children. `data-count="850" data-suffix="+"` counts a number up. Everything is shown at once when the visitor prefers reduced motion or JS is off (the `js` class on `<html>` switches the hidden start state on). Bump `?v=` on the CSS/JS links after changes.
+- Editable text: `config('crm.site_content')` holds the defaults; `site_text('key')` returns the saved setting or the translated default; `site_testimonials()` parses the `Name | Role | Words` lines. Saved by `SettingController::content()` (Settings → Website Content tab, `admin/settings/_content.blade.php`); `about_image` is stored in `uploads/branding`.
+- Contact form: `SiteController::sendMessage()` (honeypot field `website`, `throttle:5,1`) stores a `ContactMessage` (code `MSG-00001`, statuses in `crm.message_statuses`, interests in `crm.contact_interests`). Admin: `Admin\ContactMessageController` (module `messages`), `convert()` creates or links the `Client`, creates a `Lead` (and optional `FollowUp`) in one transaction. Menu badge: `$newMessageCount` from `AppServiceProvider`.
+- Cross-module links: use `can_open($record)` before linking to another module's page (checks the role's module and, for staff-owned records, `isVisibleTo()`), and show plain text otherwise, so restricted roles never get a link that ends in 403.
+
+## Demo data
+
+`database/seeders/DemoDataSeeder.php` builds a complete, realistic data set: settings and website content, 9 staff, 48 properties (photos, video thumbnails and tours from `database/seeders/demo-media`, generated PDF documents), ~100 clients, requirements, ~185 inquiries over 12 months, leads with priorities, follow-ups, site visits, bookings with payments and commissions, rentals, 12 months of expenses, 3 buildings with units, tenants, leases, 4 months of bills and collections, and 18 website messages. Dates are spread over the past year and the audit log entries get the dates of their records. It refuses to run on a database that already has properties or clients: use `php artisan crm:demo-reset`, which takes a full backup first and stops if the backup fails. `DemoSeeder` is kept as an alias. Media licences: `database/seeders/demo-media/README.md`.
+
 ## Common commands
 
 ```
 php artisan migrate                       # apply schema changes
-php artisan db:seed --class=DemoSeeder    # demo data (training only)
+php artisan crm:demo-reset [--force] [--empty]   # FULL backup, wipe all data + uploads, load DemoDataSeeder (or only the admin)
 php artisan crm:backup [database|full|csv] [--offsite]
 php artisan crm:restore --list | <file> [--no-files]
 php artisan optimize:clear                # after config/route changes
@@ -172,6 +207,7 @@ There are 33 tables, created by the migrations in `database/migrations/2026_01_*
 - `bookings`, `payments`, `commissions`, `expenses`
 - `rentals`, `rent_payments`, `maintenance_records`
 - `buildings`, `building_units`, `tenants`, `leases`, `unit_bills`, `rent_collections`, `documents` (Building Management)
+- `contact_messages` (website Contact Us form)
 - `users`, `login_histories`, `activity_logs`, `settings`
 - `backups`, `backup_tests`
 - Laravel's own tables

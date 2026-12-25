@@ -1,9 +1,10 @@
-{{-- "Add more" document rows: documents[i][title] + documents[i][file] (inside a multipart form) --}}
+{{-- "Add more" document rows: documents[i][title] + documents[i][file] (inside a multipart form). Optional: $suggestions (title list), $placeholder --}}
+@php($suggestions = $suggestions ?? [__('NID card'), __('Photo'), __('Passport'), __('Birth certificate'), __('Signed rent agreement'), __('Police verification form'), __('Trade licence'), __('Employer ID card'), __('Ownership deed'), __('Holding tax receipt'), __('Utility bill')])
 <div class="doc-rows" data-doc-rows>
     <div class="row g-2 align-items-end doc-row" data-doc-row>
         <div class="col-md-5">
             <label class="form-label small mb-1">{{ __('Document title') }}</label>
-            <input type="text" name="documents[0][title]" class="form-control" maxlength="150" list="docTitleList" placeholder="{{ __('e.g. NID card') }}">
+            <input type="text" name="documents[0][title]" class="form-control" maxlength="150" list="docTitleList" placeholder="{{ $placeholder ?? __('e.g. NID card') }}">
         </div>
         <div class="col">
             <label class="form-label small mb-1">{{ __('File') }}</label>
@@ -17,6 +18,6 @@
     </div>
     @foreach($errors->get('documents.*') as $msgs)<div class="invalid-feedback d-block">{{ $msgs[0] }}</div>@break @endforeach
     <datalist id="docTitleList">
-        @foreach([__('NID card'), __('Photo'), __('Passport'), __('Birth certificate'), __('Signed rent agreement'), __('Police verification form'), __('Trade licence'), __('Employer ID card'), __('Ownership deed'), __('Holding tax receipt'), __('Utility bill')] as $t)<option value="{{ $t }}">@endforeach
+        @foreach($suggestions as $t)<option value="{{ $t }}">@endforeach
     </datalist>
 </div>

@@ -349,7 +349,7 @@ class BackupService
     }
 
     /** After a restore the backups table comes from the old copy: re-add files that exist on disk */
-    private function resyncRegister(): void
+    public function resyncRegister(): void
     {
         foreach (glob($this->dir() . DIRECTORY_SEPARATOR . 'spm-*') as $path) {
             $name = basename($path);

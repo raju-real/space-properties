@@ -112,7 +112,7 @@
                         <span class="icon ic-{{ $f->isOverdue() ? 'red' : 'gold' }} rounded-3 d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px"><i class="bi bi-{{ $f->method === 'whatsapp' ? 'whatsapp' : ($f->method === 'meeting' ? 'people' : 'telephone') }}"></i></span>
                         <div class="flex-grow-1 min-w-0">
                             <div class="d-flex justify-content-between gap-2">
-                                <a href="{{ route('admin.clients.show', $f->client) }}" class="fw-600 text-truncate">{{ optional($f->client)->name }}</a>
+                                @if(can_open($f->client))<a href="{{ route('admin.clients.show', $f->client) }}" class="fw-600 text-truncate">{{ optional($f->client)->name }}</a>@else<span class="fw-600 text-truncate">{{ optional($f->client)->name }}</span>@endif 
                                 <span class="small {{ $f->isOverdue() ? 'text-danger fw-600' : 'text-muted' }} text-nowrap">{{ $f->follow_up_at->format('d M, h:i A') }}</span>
                             </div>
                             <div class="small text-muted text-truncate">{{ $f->note }}</div>
@@ -204,7 +204,7 @@
                     <tbody>
                     @foreach($expiringRentals as $r)
                         <tr>
-                            <td class="td-main"><a href="{{ route('admin.rentals.show', $r) }}" class="fw-600">{{ $r->code }}</a> · {{ optional($r->property)->title }}</td>
+                            <td class="td-main">@if(can_open($r))<a href="{{ route('admin.rentals.show', $r) }}" class="fw-600">{{ $r->code }}</a>@else<span class="fw-600">{{ $r->code }}</span>@endif  · {{ optional($r->property)->title }}</td>
                             <td data-label="{{ __('Tenant') }}">{{ optional($r->tenant)->name }}</td>
                             <td data-label="{{ __('Expiry') }}" class="{{ $r->isExpired() ? 'text-danger fw-600' : '' }}">{{ dt($r->end_date) }}</td>
                         </tr>

@@ -15,6 +15,9 @@ Route::get('/', [SiteController::class, 'home'])->name('site.home');
 Route::get('/listings', [SiteController::class, 'index'])->name('site.properties');
 Route::get('/listings/{code}', [SiteController::class, 'show'])->name('site.property');
 Route::post('/listings/{code}/inquiry', [SiteController::class, 'inquiry'])->middleware('throttle:10,1')->name('site.inquiry');
+Route::get('/about-us', [SiteController::class, 'about'])->name('site.about');
+Route::get('/contact-us', [SiteController::class, 'contact'])->name('site.contact');
+Route::post('/contact-us', [SiteController::class, 'sendMessage'])->middleware('throttle:5,1')->name('site.contact.send');
 Route::get('/language/{locale}', LanguageController::class)->name('lang.switch');
 
 /*
@@ -79,6 +82,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
     Route::resource('inquiries', Admin\InquiryController::class)->middleware('module:inquiries');
 
     // Leads
+    // Website Contact Us messages
+    Route::middleware('module:messages')->group(function () {
+        Route::post('messages/{message}/convert', [Admin\ContactMessageController::class, 'convert'])->name('messages.convert');
+        Route::resource('messages', Admin\ContactMessageController::class)->only(['index', 'show', 'update', 'destroy']);
+    });
     Route::middleware('module:leads')->group(function () {
         Route::get('leads-board', [Admin\LeadController::class, 'board'])->name('leads.board');
         Route::patch('leads/{lead}/stage', [Admin\LeadController::class, 'updateStage'])->name('leads.stage');
@@ -146,11 +154,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
         Route::get('unit-bills/{bill}/print', [Admin\RentCollectionController::class, 'printBill'])->name('bills.print');
         Route::get('building-reports/dues', [Admin\BuildingReportController::class, 'dues'])->name('building-reports.dues');
         Route::get('building-reports/collections', [Admin\BuildingReportController::class, 'collections'])->name('building-reports.collections');
-        Route::post('documents', [Admin\DocumentController::class, 'store'])->name('documents.store');
-        Route::get('documents/{document}', [Admin\DocumentController::class, 'download'])->name('documents.download');
-        Route::patch('documents/{document}', [Admin\DocumentController::class, 'update'])->name('documents.update');
-        Route::delete('documents/{document}', [Admin\DocumentController::class, 'destroy'])->name('documents.destroy');
     });
+    // Titled documents of tenants, agreements, buildings and properties: DocumentController checks access per owner
+    Route::post('documents', [Admin\DocumentController::class, 'store'])->name('documents.store');
+    Route::get('documents/{document}', [Admin\DocumentController::class, 'download'])->name('documents.download');
+    Route::patch('documents/{document}', [Admin\DocumentController::class, 'update'])->name('documents.update');
+    Route::delete('documents/{document}', [Admin\DocumentController::class, 'destroy'])->name('documents.destroy');
     Route::middleware('module:staff')->group(function () {
         Route::patch('staff/{staff}/toggle', [Admin\StaffController::class, 'toggle'])->name('staff.toggle');
         Route::resource('staff', Admin\StaffController::class)->parameters(['staff' => 'staff']);
@@ -196,6 +205,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
         Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
         Route::put('settings/permissions', [Admin\SettingController::class, 'permissions'])->name('settings.permissions');
         Route::put('settings/website', [Admin\SettingController::class, 'website'])->name('settings.website');
+        Route::put('settings/content', [Admin\SettingController::class, 'content'])->name('settings.content');
 
         // Admin-editable dropdown lists
         Route::get('dropdown-options', [Admin\LookupOptionController::class, 'index'])->name('options.index');

@@ -17,6 +17,7 @@
 <ul class="nav nav-tabs mb-3" data-remember-tab role="tablist">
     <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#site" type="button"><i class="bi bi-building me-1"></i>{{ __('Site information') }}</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#website" type="button"><i class="bi bi-image me-1"></i>{{ __('Website header') }}</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#content" type="button"><i class="bi bi-file-richtext me-1"></i>{{ __('Website content') }}</button></li>
     <li class="nav-item"><a class="nav-link" href="{{ route('admin.options.index') }}"><i class="bi bi-list-ul me-1"></i>{{ __('Dropdown Options') }}</a></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#permissions" type="button"><i class="bi bi-shield-lock me-1"></i>{{ __('Role permissions') }}</button></li>
 </ul>
@@ -136,6 +137,8 @@
             <div class="mt-3"><button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ __('Save website header') }}</button></div>
         </form>
     </div>
+
+    @include('admin.settings._content')
 
     {{-- ---------------- Role permissions ---------------- --}}
     <div class="tab-pane fade" id="permissions">

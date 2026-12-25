@@ -12,7 +12,7 @@
 
 <form class="filter-bar" method="GET">
     <div class="row g-2 align-items-end">
-        <div class="col-6 col-md-3"><label class="form-label small mb-1" for="r_month">{{ __('Up to month') }}</label><input type="month" name="month" id="r_month" value="{{ $asOf }}" class="form-control"></div>
+        <div class="col-6 col-md-3"><label class="form-label small mb-1" for="r_month">{{ __('Up to month') }}</label><input placeholder="{{ __('Select month') }}" type="month" name="month" id="r_month" value="{{ $asOf }}" class="form-control"></div>
         <div class="col-6 col-md-3"><label class="form-label small mb-1">{{ __('Building') }}</label><select name="building_id" class="form-select"><option value="">{{ __('All buildings') }}</option>@foreach($buildings as $id => $n)<option value="{{ $id }}" @selected($buildingId === $id)>{{ $n }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3"><label class="form-label small mb-1">{{ __('Months due') }}</label><select name="min_months" class="form-select"><option value="">{{ __('Any') }}</option>@foreach([2, 3, 6] as $n)<option value="{{ $n }}" @selected((int) request('min_months') === $n)>{{ __(':count months or more', ['count' => $n]) }}</option>@endforeach</select></div>
         @include('partials.filter-actions', ['reset' => route('admin.building-reports.dues')])

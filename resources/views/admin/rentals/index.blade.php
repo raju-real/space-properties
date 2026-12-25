@@ -30,8 +30,8 @@
                 @php $paidNow = $r->paidForMonth($month); @endphp
                 <tr>
                     <td class="td-main"><a href="{{ route('admin.rentals.show', $r) }}" class="code-pill">{{ $r->code }}</a></td>
-                    <td data-label="{{ __('Property') }}">@if($r->property)<a href="{{ route('admin.properties.show', $r->property) }}" class="fw-600">{{ $r->property->title }}</a><div class="cell-sub">{{ $r->property->code }} · {{ __('Owner') }}: {{ $r->property->owner_name }} {{ $r->property->owner_mobile }}</div>@endif</td>
-                    <td data-label="{{ __('Tenant') }}">@if($r->tenant)<a href="{{ route('admin.clients.show', $r->tenant) }}">{{ $r->tenant->name }}</a><div class="cell-sub">{{ $r->tenant->mobile }}</div>@endif</td>
+                    <td data-label="{{ __('Property') }}">@if($r->property)@if(can_open($r->property))<a href="{{ route('admin.properties.show', $r->property) }}" class="fw-600">{{ $r->property->title }}</a>@else<span class="fw-600">{{ $r->property->title }}</span>@endif<div class="cell-sub">{{ $r->property->code }} · {{ __('Owner') }}: {{ $r->property->owner_name }} {{ $r->property->owner_mobile }}</div>@endif</td>
+                    <td data-label="{{ __('Tenant') }}">@if($r->tenant)@if(can_open($r->tenant))<a href="{{ route('admin.clients.show', $r->tenant) }}">{{ $r->tenant->name }}</a>@else<span>{{ $r->tenant->name }}</span>@endif<div class="cell-sub">{{ $r->tenant->mobile }}</div>@endif</td>
                     <td data-label="{{ __('Rent') }}" class="fw-600 text-nowrap">{{ money($r->monthly_rent) }}<div class="cell-sub">{{ __('Due day') }}: {{ $r->rent_due_day }}</div></td>
                     <td data-label="{{ __('Deposit') }}" class="text-nowrap">{{ money($r->security_deposit) }}</td>
                     <td data-label="{{ __('Agreement') }}" class="text-nowrap small">{{ dt($r->start_date) }} → {{ $r->end_date ? dt($r->end_date) : __('Open') }}
@@ -45,7 +45,7 @@
                     <td data-label="{{ __('Status') }}">{!! badge($r->status === 'active' ? 'occupied' : 'ended', $r->statusLabel()) !!}</td>
                     <td class="td-actions text-end text-nowrap">
                         <a href="{{ route('admin.rentals.show', $r) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('View / collect rent') }}" data-bs-toggle="tooltip"><i class="bi bi-cash-coin"></i></a>
-                        <a href="{{ route('admin.rentals.edit', $r) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ route('admin.rentals.edit', $r) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.rentals.destroy', $r)])
                     </td>
                 </tr>

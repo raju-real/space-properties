@@ -28,7 +28,7 @@
                     <div class="d-flex gap-3 align-items-center">
                         <span class="avatar avatar-gold" style="width:48px;height:48px">{{ mb_substr(optional($c)->name ?? '?', 0, 1) }}</span>
                         <div>
-                            <a href="{{ route('admin.clients.show', $requirement->client) }}" class="fw-bold fs-5">{{ optional($c)->name }}</a>
+                            @if(can_open($requirement->client))<a href="{{ route('admin.clients.show', $requirement->client) }}" class="fw-bold fs-5">{{ optional($c)->name }}</a>@else<span class="fw-bold fs-5">{{ optional($c)->name }}</span>@endif 
                             <div class="small text-muted">{{ optional($c)->code }} · {{ optional($c)->mobile }}</div>
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                         <form method="POST" action="{{ route('admin.follow-ups.complete', $pending) }}" class="row g-2">
                             @csrf @method('PATCH')
                             <div class="col-12"><textarea name="outcome" rows="2" class="form-control form-control-sm" required placeholder="{{ __('What did the client say? (call result)') }}"></textarea></div>
-                            <div class="col-7"><label class="small text-muted">{{ __('Next follow-up') }}</label><input type="datetime-local" name="next_follow_up_at" class="form-control form-control-sm" value="{{ now()->addDays(2)->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
+                            <div class="col-7"><label class="small text-muted">{{ __('Next follow-up') }}</label><input placeholder="{{ __('Next follow-up (optional)') }}" type="datetime-local" name="next_follow_up_at" class="form-control form-control-sm" value="{{ now()->addDays(2)->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
                             <div class="col-5"><label class="small text-muted">{{ __('By') }}</label><select name="next_method" class="form-select form-select-sm">@foreach(opts('followup_methods') as $k => $l)<option value="{{ $k }}" @selected($pending->method === $k)>{{ $l }}</option>@endforeach</select></div>
                             <div class="col-12 d-flex gap-2">
                                 <button class="btn btn-sm btn-success flex-grow-1"><i class="bi bi-check2-circle me-1"></i>{{ __('Done & schedule next') }}</button>
@@ -91,7 +91,7 @@
                         <input type="hidden" name="assigned_to" value="{{ uid_of(\App\Models\User::class, $requirement->assigned_to) ?? $u->unique_id }}">
                         <input type="hidden" name="return_to" value="{{ url()->current() }}">
                         <input type="hidden" name="note" value="{{ __('Follow up on requirement :code', ['code' => $requirement->code]) }}">
-                        <div class="col-7"><input type="datetime-local" name="follow_up_at" class="form-control form-control-sm" required value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
+                        <div class="col-7"><input placeholder="{{ __('Follow-up date') }}" type="datetime-local" name="follow_up_at" class="form-control form-control-sm" required value="{{ now()->addDay()->setTime(11, 0)->format('Y-m-d\TH:i') }}"></div>
                         <div class="col-5"><select name="method" class="form-select form-select-sm">@foreach(opts('followup_methods') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                         <div class="col-12"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus-lg"></i> {{ __('Schedule follow-up') }}</button></div>
                     </form>
@@ -123,12 +123,12 @@
                         <div class="col-md-6">
                             <div class="property-card">
                                 <a href="{{ route('admin.properties.show', $p) }}" class="img d-block" style="aspect-ratio:16/8">
-                                    <img src="{{ $p->coverUrl() }}" alt="" loading="lazy">
+                                    @include('partials.property-thumb', ['p' => $p, 'class' => ''])
                                     <span class="price-tag">{{ $p->price ? money($p->price) : __('Price on call') }}</span>
                                     @if(in_array($p->id, $suggestedIds))<span class="tags"><span class="badge badge-soft-success"><i class="bi bi-check2"></i> {{ __('Already shared') }}</span></span>@endif
                                 </a>
                                 <div class="body">
-                                    <div class="d-flex justify-content-between gap-2"><a href="{{ route('admin.properties.show', $p) }}" class="title">{{ $p->title }}</a><span class="code-pill">{{ $p->code }}</span></div>
+                                    <div class="d-flex justify-content-between gap-2">@if(can_open($p))<a href="{{ route('admin.properties.show', $p) }}" class="title">{{ $p->title }}</a>@else<span class="title">{{ $p->title }}</span>@endif <span class="code-pill">{{ $p->code }}</span></div>
                                     <div class="loc"><i class="bi bi-geo-alt"></i> {{ $p->location }} · {{ $p->sizeLabel() }}</div>
                                     <div class="d-flex gap-2 mt-2">
                                         @php

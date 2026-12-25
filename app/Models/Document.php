@@ -11,7 +11,7 @@ class Document extends Model
     use \App\Models\Concerns\CachesQueries, \App\Models\Concerns\HasUniqueId;
 
     /** documentable_type alias => model (registered as the morph map in AppServiceProvider) */
-    public const OWNERS = ['tenant' => Tenant::class, 'lease' => Lease::class, 'building' => Building::class];
+    public const OWNERS = ['tenant' => Tenant::class, 'lease' => Lease::class, 'building' => Building::class, 'property' => Property::class];
 
     protected $fillable = ['documentable_type', 'documentable_id', 'title', 'disk', 'path', 'original_name', 'mime', 'size', 'uploaded_by'];
 

@@ -17,17 +17,21 @@ The Super Admin can change module access in **System → Role Permissions**.
 
 - **System → Site Information:** site name, tagline, email, mobile, WhatsApp number, Facebook page link, office address, Google Map location (paste the Google Maps embed code, a Maps link or just the address) and logo.
 - **System → Website Header:** choose the default background, an image or a video for the top of the website. You can also set the title, subtitle, title colour, text colour and overlay darkness. A live preview is shown.
-- **Properties → Property Types / Purposes** and **System → Dropdown Options** (expense categories): add, rename, re-order, or switch options on and off with the switch beside each one. An option that is already used cannot be deleted; switch it off instead.
+- **Properties → Property Types / Purposes** and **System → Dropdown Options** (lead priorities, expense categories): add, rename, re-order, or switch options on and off with the switch beside each one. An option that is already used cannot be deleted; switch it off instead.
+- **Property type short code:** each property type has a short code (Flat **F**, Land **L**, Commercial **C**, House **H**). It starts the ID of every new property of that type, for example **F-00012**. Leave it blank on a new type and the first letter is used. Two types cannot share a code. Changing a code affects new properties only.
+- **Lead priorities** (High, Medium, Low by default) can be renamed, given an icon, re-ordered and extended. The first one in the list is shown in red as the most urgent.
 - **Quick add (+):** in the property form (Property Type, Purpose), the requirement and client forms (Property Type) and the expense form (Category), the small **+** beside the label adds a new value without leaving the form. The new value is selected straight away. If the name already exists, the existing option is selected instead. Only users with the Settings permission see the **+**.
 - **Menu bar:** the button at the top left of the header collapses the left menu to icons only. Point at an icon to see its sub-menu. The CRM remembers each user's choice on every computer they use.
 - **Tables** keep their table layout on every screen. When a screen is too narrow for every column, a **+** appears at the start of each row: tap it to see the hidden columns below the row.
 - **Description editor:** the property description and the sale agreement information have a text editor (bold, lists, headings, links, tables).
 - Every dropdown has a search box, every date field opens a calendar, and every add, edit or detail page has a **Back** button.
+- **Settings → Website Content:** the text of the public website. **About Us**: title, short introduction (home page), the full About text with an editor, mission, vision and a photo; a switch shows the team (active staff names and designations) on the About page. **Numbers**: years of experience, happy clients and deals closed (the number of listed properties is counted automatically). **Why choose us**: four cards, each with an icon (a Bootstrap icon name such as `bi-shield-check`), a title and a line of text. **Testimonials**: one per line, `Name | What they did | Their words`. **Contact Us page**: the introduction and the office hours. A field left empty shows the standard text, in English or Bengali.
 - **System → Data Cache:** the CRM keeps saved copies of data so pages open faster, and refreshes them by itself whenever anything is changed in the CRM. Press **Refresh all data** only if someone edited the database directly (for example in phpMyAdmin). The cache can be switched off here.
 
 ## Activity calendar and quick buttons
 
-- The buttons beside the search box at the top give one-click access to **today's follow-ups**, the **calendar**, a **new WhatsApp requirement**, and **Quick add** (property, client, inquiry, follow-up, site visit, booking).
+- The buttons beside the search box at the top give one-click access to **today's follow-ups**, the **calendar**, a **new WhatsApp requirement**, **Contact Messages** (website messages; the red number is how many are still unread), **Website** (opens the public website in a new tab) and **Quick add** (property, client, inquiry, follow-up, site visit, booking). The Quick add, language and profile menus open when you point at them with the mouse; on a phone or tablet, tap them.
+- Any button that shows only an icon (edit, view, delete, print...) shows its name when you point at it.
 - **Activity Calendar** shows follow-ups, site visits, bookings, sales, payments, rentals, rent, maintenance, expenses and inquiries on each date. Click a date to see everything on it, with links to open each item, or to add a follow-up or site visit on that date. Click a coloured type at the top to hide or show it.
 - The **Dashboard** shows this month's mini calendar (coloured dots show which kinds of activity are on each date) and the **next 7 days** list. Click any date to open its activities.
 - Staff see only their own activities. Admin, Manager and Accountant see everyone's and can pick one staff member. Access to the calendar is set in **System → Role Permissions** ("Activity Calendar").
@@ -52,7 +56,10 @@ The Super Admin can change module access in **System → Role Permissions**.
 
 ## 3. Properties
 
-- **Properties → Add Property:** title, type, sale or rent, location, size (Katha/SqFt/Decimal/Bigha), price, owner name and mobile, road width, facing, floor/flat, description and commission. Then add photos, video files and video links, and documents. Documents are private: only the Admin, the Manager and the staff member the property is assigned to can see or download them.
+- **Property ID:** every property gets an ID from its type's short code and its number, for example **F-00012** (Flat) or **L-00003** (Land). When you choose the **Property Type** in the add or edit form, the **Property ID** box fills in at once (choose Flat and it shows F-00042). You can then type a different ID, but two properties can never have the same ID. An ID you typed yourself is not replaced when you change the type. On a new property the number is the expected next number; if someone else saves a property first, the CRM uses the correct number automatically. Leave the box blank to build the automatic ID again. Search finds a property by its ID. Old website links with PRP-00012 still open the property.
+- **Properties → Add Property:** title, type, sale or rent, location, size (Katha/SqFt/Decimal/Bigha), price, owner name and mobile, road width, facing, floor/flat, description and commission. Then add the thumbnail, photos, video files and video links, and documents.
+- **Thumbnail (required):** every property needs one thumbnail: a photo (JPG/PNG/WEBP) or a short video (MP4/WEBM/MOV). The website shows it first. In the property list and on the home page, a video thumbnail plays by itself without sound. On the property page it is the first slide, before the photos. The form shows a preview as soon as you pick the file. When editing, choose a file only if you want to replace the thumbnail. A property saved before thumbnails existed asks for one the next time it is edited, and shows a red note on its page until then.
+- **Documents:** in the form, or in the **Property Documents** card on the property page, give each document a title (pick one from the list, such as Deed (Dolil), Khatian or Mutation (Namjari), or type your own) and choose its file. **Add more** adds another row. A row without a title is named after its file. PDF, Word, Excel or a photo. Documents are private: only the Admin, the Manager and the staff member the property is assigned to can see, open, download or delete them.
 - **Photos & videos:** a property can have many photos (up to 20 per upload) and many videos: files (MP4/WEBM/MOV) and YouTube or Facebook links (put each link on its own line). On the property page, or at the bottom of the edit form:
   - the **★** button makes a photo the cover (shown on the website and in lists);
   - drag a photo or video to a new place (on a phone, drag it by the **✥** handle in its corner), or use the **← →** arrows. The order is saved at once, and the first photo is the cover;
@@ -70,6 +77,16 @@ The Super Admin can change module access in **System → Role Permissions**.
 - **Inquiries → Log Inquiry:** use this when someone calls or messages about a specific property. Record who it was, which property, the source, who received it, and the client's interest. You can also add the client to the leads pipeline and schedule a follow-up.
 - **Inquiries → by Property:** shows the total number of inquiries for each property.
 - **Leads:** move each lead through New → Contacted → Interested → Follow-up → Site Visit → Negotiation → Booked → Sold, or mark it Lost with a reason. The **Board** shows the leads as cards for each stage.
+- **Lead priority:** set High, Medium or Low (or your own priorities) on the lead form. The priority shows as a coloured badge in the list, on the board and on the lead page. Filter the list or the board with the **All priorities** box.
+
+## 4b. Website messages (Contact Us page)
+
+- Visitors write to the company from the website's **Contact Us** page: name, mobile, optional email and subject, what they want (buy, rent, sell, rent out, something else) and a message.
+- New messages appear in **Sales Pipeline → Website Messages**, with a red count of unread messages in the menu. Opening a message marks it as read.
+- On the message page: **Call**, **WhatsApp** or **Email** the sender, set the status (New, Read, Closed) and write an internal note.
+- **Convert to lead:** choose the staff member and priority and press **Convert to lead**. The sender becomes a client (or is linked to the existing client with the same mobile number), a lead is created with the message as its note, and a call-back follow-up is added if you tick it. The message is then marked *Converted to lead* and links to the lead.
+- Delete a spam message with the bin button; it goes to the Recycle Bin.
+- Access is set in **System → Role Permissions** ("Website Messages"). By default Manager, Sales Executive and Marketing Executive have it.
 
 ## 5. Site visits
 

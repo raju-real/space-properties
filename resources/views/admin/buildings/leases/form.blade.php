@@ -70,7 +70,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="form-section">{{ __('Agreement terms') }}</div>
-                    @include('partials.field', ['name' => 'terms', 'label' => null, 'type' => 'textarea', 'rows' => 10, 'value' => $lease->terms, 'col' => 'col-12', 'editor' => 'full'])
+                    @include('partials.field', ['name' => 'terms', 'label' => null, 'type' => 'textarea', 'rows' => 10, 'value' => $lease->terms, 'col' => 'col-12', 'editor' => 'full', 'placeholder' => __('Write the agreement terms and conditions here...')])
                     @include('admin.buildings.leases._tokens')
                 </div>
             </div>

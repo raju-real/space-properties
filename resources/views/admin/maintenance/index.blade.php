@@ -48,8 +48,8 @@
                 <tr>
                     <td class="td-main">{{ dt($m->date) }}</td>
                     <td data-label="{{ __('Work / issue') }}"><span class="fw-600">{{ $m->title }}</span>@if($m->description)<div class="cell-sub">{{ \Illuminate\Support\Str::limit($m->description, 80) }}</div>@endif</td>
-                    <td data-label="{{ __('Property') }}">@if($m->property)<a href="{{ route('admin.properties.show', $m->property) }}">{{ $m->property->code }}</a><div class="cell-sub">{{ $m->property->title }}</div>@endif
-                        @if($m->rental)<div class="cell-sub"><a href="{{ route('admin.rentals.show', $m->rental) }}">{{ $m->rental->code }}</a></div>@endif</td>
+                    <td data-label="{{ __('Property') }}">@if($m->property)@if(can_open($m->property))<a href="{{ route('admin.properties.show', $m->property) }}">{{ $m->property->code }}</a>@else<span>{{ $m->property->code }}</span>@endif <div class="cell-sub">{{ $m->property->title }}</div>@endif
+                        @if($m->rental)<div class="cell-sub">@if(can_open($m->rental))<a href="{{ route('admin.rentals.show', $m->rental) }}">{{ $m->rental->code }}</a>@else<span>{{ $m->rental->code }}</span>@endif </div>@endif</td>
                     <td data-label="{{ __('Vendor') }}">{{ $m->vendor }}</td>
                     <td data-label="{{ __('Status') }}">{!! badge($m->status, $m->statusLabel()) !!}</td>
                     <td data-label="{{ __('Cost') }}" class="text-end fw-600 text-nowrap">{{ money($m->cost) }}</td>

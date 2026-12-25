@@ -1,6 +1,7 @@
 {{--
     Titled private documents of a tenant / agreement / building, with an "add more" upload form.
-    Vars: $documents, $owner (model), $ownerType (tenant|lease|building), $title (card title)
+    Vars: $documents, $owner (model), $ownerType (tenant|lease|building|property), $title (card title)
+    Optional: $note (who may open them), $suggestions and $placeholder (passed to partials.doc-rows)
 --}}
 <div class="card mb-3" id="documents">
     <div class="card-header"><span class="title"><i class="bi bi-folder2-open"></i>{{ $title ?? __('Documents') }} ({{ $documents->count() }})</span></div>
@@ -24,9 +25,9 @@
         <form method="POST" action="{{ route('admin.documents.store') }}" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="owner_type" value="{{ $ownerType }}"><input type="hidden" name="owner_id" value="{{ $owner->unique_id }}">
-            @include('partials.doc-rows')
+            @include('partials.doc-rows', array_filter(['suggestions' => $suggestions ?? null, 'placeholder' => $placeholder ?? null]))
             <button class="btn btn-primary btn-sm mt-2" data-loading="..."><i class="bi bi-upload me-1"></i>{{ __('Upload') }}</button>
         </form>
-        <div class="form-text"><i class="bi bi-lock me-1"></i>{{ __('Documents are private: only staff with Building Management access can open them.') }}</div>
+        <div class="form-text"><i class="bi bi-lock me-1"></i>{{ $note ?? __('Documents are private: only staff with Building Management access can open them.') }}</div>
     </div>
 </div>

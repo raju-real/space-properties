@@ -19,6 +19,7 @@ class LeadController extends Controller
             })
             ->when($request->stage, fn ($q, $v) => $q->where('stage', $v))
             ->when($request->source, fn ($q, $v) => $q->where('source', $v))
+            ->when($request->priority, fn ($q, $v) => $q->where('priority', $v))
             ->when($request->assigned_to, fn ($q, $v) => $q->where('assigned_to', $v))
             ->when($request->from, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
             ->when($request->to, fn ($q, $v) => $q->whereDate('created_at', '<=', $v));
@@ -120,6 +121,7 @@ class LeadController extends Controller
             'requirement_id' => 'nullable|exists:requirements,id',
             'stage' => ['required', Rule::in(array_keys(config('crm.lead_stages')))],
             'source' => ['nullable', Rule::in(array_keys(config('crm.sources')))],
+            'priority' => ['nullable', Rule::in(array_keys(config('crm.lead_priorities_all', config('crm.lead_priorities'))))],
             'expected_value' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string|max:5000',
             'lost_reason' => 'nullable|string|max:255',

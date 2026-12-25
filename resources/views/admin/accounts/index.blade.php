@@ -8,9 +8,9 @@
         <div class="crumbs">{{ dt($from) }} – {{ dt($to) }}</div>
     </div>
     <form class="d-flex gap-2 flex-wrap" method="GET">
-        <input type="date" name="from" value="{{ $from->toDateString() }}" class="form-control">
-        <input type="date" name="to" value="{{ $to->toDateString() }}" class="form-control">
-        <button class="btn btn-primary"><i class="bi bi-funnel"></i></button>
+        <input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ $from->toDateString() }}" class="form-control">
+        <input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ $to->toDateString() }}" class="form-control">
+        <button title="{{ __('Filter') }}" aria-label="{{ __('Filter') }}" class="btn btn-primary"><i class="bi bi-funnel"></i></button>
     </form>
 </div>
 
@@ -41,7 +41,7 @@
                 <tbody>
                 @forelse($bookingDues as $b)
                     <tr>
-                        <td class="td-main"><a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a><div class="cell-sub">{{ optional($b->property)->title }}</div></td>
+                        <td class="td-main">@if(can_open($b))<a href="{{ route('admin.bookings.show', $b) }}" class="code-pill">{{ $b->code }}</a>@else<span class="code-pill">{{ $b->code }}</span>@endif <div class="cell-sub">{{ optional($b->property)->title }}</div></td>
                         <td data-label="{{ __('Client') }}">{{ optional($b->client)->name }}<div class="cell-sub">{{ optional($b->client)->mobile }}</div></td>
                         <td data-label="{{ __('Agreed') }}">{{ money($b->agreed_price) }}</td>
                         <td data-label="{{ __('Paid') }}" class="text-success">{{ money($b->paidTotal()) }}</td>

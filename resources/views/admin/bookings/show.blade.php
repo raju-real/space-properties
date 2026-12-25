@@ -28,8 +28,8 @@
         <div class="card mb-3">
             <div class="card-body">
                 <dl class="detail-list" style="grid-template-columns:1fr 1fr">
-                    <div><dt>{{ __('Client') }}</dt><dd><a href="{{ route('admin.clients.show', $booking->client) }}">{{ optional($booking->client)->name }}</a><div class="small text-muted">{{ optional($booking->client)->mobile }}</div></dd></div>
-                    <div><dt>{{ __('Property') }}</dt><dd><a href="{{ route('admin.properties.show', $booking->property) }}">{{ optional($booking->property)->code }}</a><div class="small text-muted">{{ optional($booking->property)->title }}</div></dd></div>
+                    <div><dt>{{ __('Client') }}</dt><dd>@if(can_open($booking->client))<a href="{{ route('admin.clients.show', $booking->client) }}">{{ optional($booking->client)->name }}</a>@else<span>{{ optional($booking->client)->name }}</span>@endif <div class="small text-muted">{{ optional($booking->client)->mobile }}</div></dd></div>
+                    <div><dt>{{ __('Property') }}</dt><dd>@if(can_open($booking->property))<a href="{{ route('admin.properties.show', $booking->property) }}">{{ optional($booking->property)->code }}</a>@else<span>{{ optional($booking->property)->code }}</span>@endif <div class="small text-muted">{{ optional($booking->property)->title }}</div></dd></div>
                     <div><dt>{{ __('Booking Date') }}</dt><dd>{{ dt($booking->booking_date) }}</dd></div>
                     <div><dt>{{ __('Sales Executive') }}</dt><dd>{{ optional($booking->assignee)->name ?? '-' }}</dd></div>
                     <div><dt>{{ __('Agreement No.') }}</dt><dd>{{ $booking->agreement_no ?: '-' }}</dd></div>
@@ -49,7 +49,7 @@
                     @csrf
                     <input type="hidden" name="booking_id" value="{{ $booking->unique_id }}">
                     <div class="col-6"><label class="form-label small">{{ __('Amount') }}</label><input type="number" step="any" min="1" name="amount" class="form-control" placeholder="0" value="{{ $due > 0 ? num($due) : '' }}" required></div>
-                    <div class="col-6"><label class="form-label small">{{ __('Date') }}</label><input type="date" name="paid_at" class="form-control" value="{{ today()->toDateString() }}" required></div>
+                    <div class="col-6"><label class="form-label small">{{ __('Date') }}</label><input placeholder="{{ __('Payment date') }}" type="date" name="paid_at" class="form-control" value="{{ today()->toDateString() }}" required></div>
                     <div class="col-6"><label class="form-label small">{{ __('Method') }}</label><select name="method" class="form-select">@foreach(opts('payment_methods') as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                     <div class="col-6"><label class="form-label small">{{ __('Purpose') }}</label><select name="purpose" class="form-select">@foreach(opts('payment_purposes') as $k => $l)<option value="{{ $k }}" @selected($k === 'installment')>{{ $l }}</option>@endforeach</select></div>
                     <div class="col-12"><input name="reference" class="form-control" placeholder="{{ __('Reference (cheque no / transaction ID)') }}"></div>

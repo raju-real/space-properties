@@ -3,7 +3,14 @@
 @section('description', plain_text($property->description, 155))
 
 @section('content')
-@php $p = $property; $photos = $p->photos; $wa = preg_replace('/\D+/', '', (string) setting('company_whatsapp')); @endphp
+@php
+    $p = $property; $photos = $p->photos;
+    // gallery slides: the thumbnail first (photo or video), then the photos
+    $slides = collect($p->thumbnail ? [['video' => $p->thumbnailIsVideo(), 'url' => $p->thumbnailUrl(), 'caption' => null]] : [])
+        ->concat($photos->map(fn ($ph) => ['video' => false, 'url' => $ph->url(), 'caption' => $ph->caption]))->values();
+    $hasImages = $slides->contains('video', false);
+@endphp
+@php $wa = preg_replace('/\D+/', '', (string) setting('company_whatsapp')); @endphp
 <div class="container py-4">
     <nav class="small mb-2"><a href="{{ route('site.home') }}">{{ __('Home') }}</a> / <a href="{{ route('site.properties', ['type' => $p->type]) }}">{{ $p->typeLabel() }}</a> / {{ $p->code }}</nav>
     <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
@@ -22,26 +29,33 @@
             {{-- photo gallery: arrows, swipe, thumbnails, full-screen view --}}
             <div class="pg" data-gallery>
                 <div class="pg-stage">
-                    @forelse($photos as $i => $ph)
+                    @forelse($slides as $i => $sl)
                         <figure class="pg-slide {{ $i === 0 ? 'active' : '' }}" data-index="{{ $i }}">
-                            <img src="{{ $ph->url() }}" alt="{{ $ph->caption ?: $p->title }}" @if($i > 0) loading="lazy" @endif>
-                            @if($ph->caption)<figcaption>{{ $ph->caption }}</figcaption>@endif
+                            @if($sl['video'])
+                                <video src="{{ $sl['url'] }}" muted loop playsinline controls preload="{{ $i === 0 ? 'auto' : 'metadata' }}" @if($i === 0) autoplay @endif aria-label="{{ $p->title }}"></video>
+                            @else
+                                <img src="{{ $sl['url'] }}" alt="{{ $sl['caption'] ?: $p->title }}" @if($i > 0) loading="lazy" @endif>
+                            @endif
+                            @if($sl['caption'])<figcaption>{{ $sl['caption'] }}</figcaption>@endif
                         </figure>
                     @empty
                         <figure class="pg-slide active"><img src="{{ $p->coverUrl() }}" alt="{{ $p->title }}"></figure>
                     @endforelse
-                    @if($photos->count() > 1)
+                    @if($slides->count() > 1)
                         <button type="button" class="pg-nav pg-prev" data-pg="prev" aria-label="{{ __('Previous photo') }}"><i class="bi bi-chevron-left"></i></button>
                         <button type="button" class="pg-nav pg-next" data-pg="next" aria-label="{{ __('Next photo') }}"><i class="bi bi-chevron-right"></i></button>
                     @endif
                     <div class="pg-bar">
-                        @if($photos->count())<span class="pg-count"><i class="bi bi-images me-1"></i><span data-pg-current>1</span> / {{ $photos->count() }}</span>@endif
+                        @if($slides->count())<span class="pg-count"><i class="bi bi-images me-1"></i><span data-pg-current>1</span> / {{ $slides->count() }}</span>@endif
                         @if($p->videos->count())<a href="#videos" class="pg-count text-decoration-none"><i class="bi bi-play-circle me-1"></i>{{ trans_choice(':count video|:count videos', $p->videos->count(), ['count' => $p->videos->count()]) }}</a>@endif
-                        @if($photos->count())<button type="button" class="pg-full ms-auto" data-pg="full" aria-label="{{ __('Full screen') }}" title="{{ __('Full screen') }}"><i class="bi bi-arrows-fullscreen"></i></button>@endif
+                        @if($hasImages)<button type="button" class="pg-full ms-auto" data-pg="full" aria-label="{{ __('Full screen') }}" title="{{ __('Full screen') }}"><i class="bi bi-arrows-fullscreen"></i></button>@endif
                     </div>
                 </div>
-                @if($photos->count() > 1)
-                    <div class="thumbs pg-thumbs">@foreach($photos as $i => $ph)<img src="{{ $ph->url() }}" alt="" loading="lazy" data-pg-go="{{ $i }}" class="{{ $i === 0 ? 'active' : '' }}">@endforeach</div>
+                @if($slides->count() > 1)
+                    <div class="thumbs pg-thumbs">@foreach($slides as $i => $sl)
+                        @if($sl['video'])<span class="thumb-play"><video src="{{ $sl['url'] }}#t=0.1" muted preload="metadata" data-pg-go="{{ $i }}" class="thumb-video {{ $i === 0 ? 'active' : '' }}"></video></span>
+                        @else<img src="{{ $sl['url'] }}" alt="" loading="lazy" data-pg-go="{{ $i }}" class="{{ $i === 0 ? 'active' : '' }}">@endif
+                    @endforeach</div>
                 @endif
             </div>
 
@@ -109,13 +123,13 @@
     @endif
 </div>
 
-@if($photos->count())
+@if($hasImages)
 <div class="modal fade pg-lightbox" id="pgLightbox" tabindex="-1" aria-label="{{ __('Photos') }}" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen"><div class="modal-content">
-        <div class="pg-lb-top"><span><span data-lb-current>1</span> / {{ $photos->count() }}</span><span class="pg-lb-caption" data-lb-caption></span>
+        <div class="pg-lb-top"><span><span data-lb-current>1</span> / {{ $slides->count() }}</span><span class="pg-lb-caption" data-lb-caption></span>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button></div>
         <div class="pg-lb-stage"><img src="" alt="" data-lb-img>
-            @if($photos->count() > 1)
+            @if($slides->count() > 1)
                 <button type="button" class="pg-nav pg-prev" data-lb="prev" aria-label="{{ __('Previous photo') }}"><i class="bi bi-chevron-left"></i></button>
                 <button type="button" class="pg-nav pg-next" data-lb="next" aria-label="{{ __('Next photo') }}"><i class="bi bi-chevron-right"></i></button>
             @endif
@@ -139,12 +153,18 @@
         thumbs.forEach((t, k) => t.classList.toggle('active', k === cur));
         thumbs[cur]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         const c = g.querySelector('[data-pg-current]'); if (c) c.textContent = cur + 1;
+        // only the active slide's video plays
+        slides.forEach((s, k) => { const v = s.querySelector('video'); if (!v) return; if (k === cur) v.play().catch(() => {}); else v.pause(); });
         if (lbEl) {
             const img = slides[cur].querySelector('img');
-            lbEl.querySelector('[data-lb-img]').src = img.src;
-            lbEl.querySelector('[data-lb-img]').alt = img.alt;
-            lbEl.querySelector('[data-lb-current]').textContent = cur + 1;
-            lbEl.querySelector('[data-lb-caption]').textContent = slides[cur].querySelector('figcaption')?.textContent || '';
+            if (!img) { // a video slide: the full-screen viewer is for photos
+                if (lbEl.classList.contains('show')) bootstrap.Modal.getInstance(lbEl)?.hide();
+            } else {
+                lbEl.querySelector('[data-lb-img]').src = img.src;
+                lbEl.querySelector('[data-lb-img]').alt = img.alt;
+                lbEl.querySelector('[data-lb-current]').textContent = cur + 1;
+                lbEl.querySelector('[data-lb-caption]').textContent = slides[cur].querySelector('figcaption')?.textContent || '';
+            }
         }
     };
     g.addEventListener('click', e => {
@@ -153,7 +173,7 @@
         if (b.dataset.pgGo !== undefined) return show(+b.dataset.pgGo);
         if (b.dataset.pg === 'prev') return show(cur - 1);
         if (b.dataset.pg === 'next') return show(cur + 1);
-        if (lbEl) { show(cur); bootstrap.Modal.getOrCreateInstance(lbEl).show(); }
+        if (lbEl && slides[cur].querySelector('img')) { show(cur); bootstrap.Modal.getOrCreateInstance(lbEl).show(); }
     });
     lbEl?.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) show(cur + (b.dataset.lb === 'next' ? 1 : -1)); });
     document.addEventListener('keydown', e => {

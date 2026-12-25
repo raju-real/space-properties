@@ -27,8 +27,8 @@
                 @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control" title="{{ __('Registered from') }}"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control" title="{{ __('Registered to') }}"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control" title="{{ __('Registered from') }}"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control" title="{{ __('Registered to') }}"></div>
         @include('partials.filter-actions')
     </div>
 </form>
@@ -69,7 +69,7 @@
                     <td data-label="{{ __('Assigned') }}" class="small">{{ optional($c->assignee)->name }}</td>
                     <td data-label="{{ __('Registered') }}" class="small text-nowrap">{{ dt($c->registered_at) }}</td>
                     <td class="td-actions text-end text-nowrap">
-                        <a href="{{ route('admin.requirements.create', ['client_id' => $c->unique_id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Add requirement') }}" data-bs-toggle="tooltip"><i class="bi bi-plus-square"></i></a>
+                        @if(auth()->user()->canAccess('requirements'))<a href="{{ route('admin.requirements.create', ['client_id' => $c->unique_id]) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Add requirement') }}" data-bs-toggle="tooltip"><i class="bi bi-plus-square"></i></a>@endif
                         <a href="{{ route('admin.clients.edit', $c) }}" class="btn btn-sm btn-icon btn-light" title="{{ __('Edit') }}"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.clients.destroy', $c)])
                     </td>

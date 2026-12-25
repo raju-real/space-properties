@@ -75,7 +75,7 @@
                     <dt>{{ __('Owner') }}</dt><dd>{{ $building->owner_name ?: '-' }} @if($building->owner_mobile)<div><a href="tel:{{ $building->owner_mobile }}">{{ $building->owner_mobile }}</a></div>@endif</dd>
                     <dt>{{ __('Caretaker') }}</dt><dd>{{ $building->caretaker_name ?: '-' }} @if($building->caretaker_mobile)<div><a href="tel:{{ $building->caretaker_mobile }}">{{ $building->caretaker_mobile }}</a></div>@endif</dd>
                     <dt>{{ __('Rent due day') }}</dt><dd>{{ $building->rent_due_day }}</dd>
-                    @if($building->property)<dt>{{ __('CRM property') }}</dt><dd>@if(auth()->user()->canAccess('properties'))<a href="{{ route('admin.properties.show', $building->property) }}">{{ $building->property->code }} · {{ $building->property->title }}</a>@else{{ $building->property->code }}@endif</dd>@endif
+                    @if($building->property)<dt>{{ __('CRM property') }}</dt><dd>@if(auth()->user()->canAccess('properties'))@if(can_open($building->property))<a href="{{ route('admin.properties.show', $building->property) }}">{{ $building->property->code }} · {{ $building->property->title }}</a>@else<span>{{ $building->property->code }} · {{ $building->property->title }}</span>@endif @else{{ $building->property->code }}@endif</dd>@endif
                 </dl>
                 @if($building->notes)<div class="small text-muted mt-2" style="white-space:pre-line">{{ $building->notes }}</div>@endif
             </div>

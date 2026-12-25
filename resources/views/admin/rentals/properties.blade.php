@@ -29,7 +29,7 @@
             @forelse($properties as $p)
                 @php $ar = $p->activeRental; @endphp
                 <tr>
-                    <td class="td-main"><div class="d-flex gap-2 align-items-center"><img src="{{ $p->coverUrl() }}" alt="" class="thumb"><div><a href="{{ route('admin.properties.show', $p) }}" class="fw-600">{{ $p->title }}</a><div class="cell-sub">{{ $p->code }} · {{ $p->location }}</div></div></div></td>
+                    <td class="td-main"><div class="d-flex gap-2 align-items-center">@include('partials.property-thumb', ['p' => $p, 'class' => 'thumb'])<div>@if(can_open($p))<a href="{{ route('admin.properties.show', $p) }}" class="fw-600">{{ $p->title }}</a>@else<span class="fw-600">{{ $p->title }}</span>@endif <div class="cell-sub">{{ $p->code }} · {{ $p->location }}</div></div></div></td>
                     <td data-label="{{ __('Owner') }}">{{ $p->owner_name }}<div class="cell-sub">{{ $p->owner_mobile }}</div></td>
                     <td data-label="{{ __('Asking Rent') }}" class="text-nowrap">{{ money($p->price) }}</td>
                     <td data-label="{{ __('Occupancy') }}">@if($ar)<span class="badge badge-soft-danger">{{ __('Occupied') }}</span>@else<span class="badge badge-soft-success">{{ __('Vacant') }}</span>@endif</td>

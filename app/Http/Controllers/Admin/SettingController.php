@@ -90,6 +90,45 @@ class SettingController extends Controller
         return redirect(route('admin.settings.index') . '#website')->with('success', __('Website header saved.'));
     }
 
+    /** Website content: About Us, statistics, "Why choose us", testimonials, contact page text */
+    public function content(Request $request)
+    {
+        $rules = [
+            'about_title' => 'nullable|string|max:150', 'about_subtitle' => 'nullable|string|max:400', 'about_body' => 'nullable|string|max:20000',
+            'about_mission' => 'nullable|string|max:600', 'about_vision' => 'nullable|string|max:600',
+            'about_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:' . config('crm.upload.photo_max_kb'),
+            'stat_years' => 'nullable|integer|min:0|max:1000', 'stat_clients' => 'nullable|integer|min:0|max:10000000', 'stat_deals' => 'nullable|integer|min:0|max:10000000',
+            'testimonials' => 'nullable|string|max:6000', 'contact_intro' => 'nullable|string|max:400', 'office_hours' => 'nullable|string|max:150',
+        ];
+        foreach (range(1, 4) as $i) {
+            $rules["why_{$i}_title"] = 'nullable|string|max:80';
+            $rules["why_{$i}_text"] = 'nullable|string|max:250';
+            $rules["why_{$i}_icon"] = ['nullable', 'string', 'max:50', 'regex:/^bi-[a-z0-9-]+$/'];
+        }
+        $data = $request->validate($rules, [
+            'why_*_icon.regex' => __('Icon must be a Bootstrap icon name such as bi-house.'),
+            'about_image.*' => __('The About image must be a JPG, PNG or WEBP up to :mb MB.', ['mb' => round(config('crm.upload.photo_max_kb') / 1024)]),
+        ]);
+
+        // rich text is cleaned before it is stored (no scripts, no unsafe links)
+        if (! empty($data['about_body'])) $data['about_body'] = rich_text($data['about_body']);
+        foreach (collect($data)->except('about_image') as $key => $value) {
+            Setting::put($key, $value ?? '');
+        }
+        Setting::put('show_team', $request->boolean('show_team') ? '1' : '0');
+        if ($request->hasFile('about_image')) {
+            $old = setting('about_image');
+            Setting::put('about_image', $request->file('about_image')->store('branding', 'uploads'));
+            if ($old) \Illuminate\Support\Facades\Storage::disk('uploads')->delete($old);
+        } elseif ($request->boolean('remove_about_image') && setting('about_image')) {
+            \Illuminate\Support\Facades\Storage::disk('uploads')->delete(setting('about_image'));
+            Setting::put('about_image', '');
+        }
+        ActivityLog::record('settings_updated', null, 'Website content updated');
+
+        return redirect(route('admin.settings.index') . '#content')->with('success', __('Website content saved.'));
+    }
+
     /** Role => modules permission matrix (Super Admin only) */
     public function permissions(Request $request)
     {

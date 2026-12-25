@@ -61,7 +61,7 @@
             <div class="col-sm-6 col-lg-4 col-xxl-3">
                 <div class="property-card {{ $p->is_active ? '' : 'row-inactive' }}">
                     <a href="{{ route('admin.properties.show', $p) }}" class="img d-block">
-                        <img src="{{ $p->coverUrl() }}" alt="" loading="lazy">
+                        @include('partials.property-thumb', ['p' => $p, 'class' => ''])
                         <span class="tags">{!! badge($p->status, $p->statusLabel()) !!} <span class="badge badge-gold">{{ $p->purposeLabel() }}</span></span>
                         <span class="price-tag">{{ $p->price ? money($p->price) : __('Price on call') }}</span>
                     </a>
@@ -82,7 +82,7 @@
                                 <input class="form-check-input" type="checkbox" role="switch" data-toggle-active="{{ route('admin.properties.toggle', $p) }}" @checked($p->is_active) id="ga{{ $p->unique_id }}">
                                 <label class="form-check-label small" for="ga{{ $p->unique_id }}">{{ $p->is_active ? __('Active') : __('Inactive') }}</label>
                             </div>
-                            <a href="{{ route('admin.properties.edit', $p) }}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a>
+                            <a href="{{ route('admin.properties.edit', $p) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a>
                         </div>
                     </div>
                 </div>
@@ -115,7 +115,7 @@
                     <tr class="{{ $p->is_active ? '' : 'row-inactive' }}">
                         <td class="td-main">
                             <div class="d-flex align-items-center gap-2">
-                                <img src="{{ $p->coverUrl() }}" class="thumb" alt="" loading="lazy">
+                                @include('partials.property-thumb', ['p' => $p, 'class' => 'thumb'])
                                 <div class="min-w-0">
                                     <a href="{{ route('admin.properties.show', $p) }}" class="cell-title d-block text-truncate" style="max-width:240px">{{ $p->title }}</a>
                                     <span class="code-pill">{{ $p->code }}</span>

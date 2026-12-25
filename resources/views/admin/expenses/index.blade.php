@@ -32,8 +32,8 @@
     <div class="row g-2 align-items-end">
         <div class="col-12 col-lg-4"><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Search description, reference...') }}"></div>
         <div class="col-6 col-md-4 col-lg"><select name="category" class="form-select"><option value="">{{ __('All categories') }}</option>@foreach(opts('expense_categories') as $k => $l)<option value="{{ $k }}" @selected(request('category') === $k)>{{ $l }}</option>@endforeach</select></div>
-        <div class="col-6 col-md-4 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-4 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-4 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-4 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions')
     </div>
 </form>

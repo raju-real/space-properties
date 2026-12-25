@@ -31,8 +31,8 @@
                 @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions', ['reset' => route('admin.site-visits.index', ['tab' => $tab])])
     </div>
 </form>
@@ -45,8 +45,8 @@
             @forelse($visits as $v)
                 <tr>
                     <td class="td-main text-nowrap"><span class="fw-600">{{ $v->visit_at->format('d M Y') }}</span> <span class="cell-sub">{{ $v->visit_at->format('h:i A') }}</span></td>
-                    <td data-label="{{ __('Client') }}"><a href="{{ route('admin.clients.show', $v->client) }}" class="fw-600">{{ optional($v->client)->name }}</a><div class="cell-sub">{{ optional($v->client)->mobile }}</div></td>
-                    <td data-label="{{ __('Property') }}"><a href="{{ route('admin.properties.show', $v->property) }}">{{ optional($v->property)->code }}</a><div class="cell-sub">{{ \Illuminate\Support\Str::limit(optional($v->property)->title, 30) }} · {{ optional($v->property)->location }}</div></td>
+                    <td data-label="{{ __('Client') }}">@if(can_open($v->client))<a href="{{ route('admin.clients.show', $v->client) }}" class="fw-600">{{ optional($v->client)->name }}</a>@else<span class="fw-600">{{ optional($v->client)->name }}</span>@endif <div class="cell-sub">{{ optional($v->client)->mobile }}</div></td>
+                    <td data-label="{{ __('Property') }}">@if(can_open($v->property))<a href="{{ route('admin.properties.show', $v->property) }}">{{ optional($v->property)->code }}</a>@else<span>{{ optional($v->property)->code }}</span>@endif <div class="cell-sub">{{ \Illuminate\Support\Str::limit(optional($v->property)->title, 30) }} · {{ optional($v->property)->location }}</div></td>
                     <td data-label="{{ __('Staff') }}" class="small">{{ optional($v->assignee)->name }}</td>
                     <td data-label="{{ __('Status') }}">{!! badge($v->status, $v->statusLabel()) !!}</td>
                     <td data-label="{{ __('Feedback') }}" class="small" style="max-width:260px">{{ $v->feedback }}@if($v->next_action)<div class="text-primary"><i class="bi bi-arrow-right-circle"></i> {{ $v->next_action }}</div>@endif</td>

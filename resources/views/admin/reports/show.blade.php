@@ -21,8 +21,8 @@
 
 <form class="filter-bar" method="GET">
     <div class="row g-2 align-items-end">
-        <div class="col-6 col-md-3"><label class="form-label small">{{ __('From') }}</label><input type="date" name="from" value="{{ $from->toDateString() }}" class="form-control"></div>
-        <div class="col-6 col-md-3"><label class="form-label small">{{ __('To') }}</label><input type="date" name="to" value="{{ $to->toDateString() }}" class="form-control"></div>
+        <div class="col-6 col-md-3"><label class="form-label small">{{ __('From') }}</label><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ $from->toDateString() }}" class="form-control"></div>
+        <div class="col-6 col-md-3"><label class="form-label small">{{ __('To') }}</label><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ $to->toDateString() }}" class="form-control"></div>
         @foreach($report['filters'] ?? [] as $fname => $foptions)
             <div class="col-6 col-md"><label class="form-label small">{{ __(ucfirst(str_replace(['_', 'ptype'], [' ', 'type'], $fname))) }}</label>
                 <select name="{{ $fname }}" class="form-select"><option value="">{{ __('All') }}</option>@foreach($foptions as $k => $l)<option value="{{ $k }}" @selected(request($fname) === (string) $k)>{{ $l }}</option>@endforeach</select></div>

@@ -16,8 +16,8 @@
         <div class="col-6 col-md-3 col-lg"><select name="user_id" class="form-select"><option value="">{{ __('All staff') }}</option>@foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('user_id') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><select name="action" class="form-select"><option value="">{{ __('All actions') }}</option>@foreach($actions as $a)<option value="{{ $a }}" @selected(request('action') === $a)>{{ __(ucfirst(str_replace('_', ' ', $a))) }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><select name="subject_type" class="form-select"><option value="">{{ __('All records') }}</option>@foreach($types as $t)<option value="{{ $t }}" @selected(request('subject_type') === $t)>{{ class_basename($t) }}</option>@endforeach</select></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions')
     </div>
 </form>

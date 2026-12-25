@@ -2,7 +2,7 @@
 @section('title', __('Dropdown Options'))
 
 @section('content')
-@php $meta = $lists[$list]; $e = $editing; @endphp
+@php $meta = $lists[$list]; $e = $editing; $withCode = ! empty($meta['short_code']); @endphp
 <div class="page-head">
     <div>
         @if(in_array(request('list'), ['property_types', 'property_purposes'], true))
@@ -32,6 +32,11 @@
                     <input type="hidden" name="list" value="{{ $list }}">
                     @include('partials.field', ['name' => 'label_en', 'label' => __('Name (English)'), 'value' => $e->label_en ?? null, 'required' => true, 'col' => 'col-12', 'placeholder' => __('e.g. Duplex')])
                     @include('partials.field', ['name' => 'label_bn', 'label' => __('Name (Bengali)'), 'value' => $e->label_bn ?? null, 'col' => 'col-12', 'placeholder' => __('e.g. ডুপ্লেক্স')])
+                    @if($withCode)
+                        @include('partials.field', ['name' => 'short_code', 'label' => __('Short code'), 'value' => $e->short_code ?? null, 'col' => 'col-12', 'placeholder' => __('e.g. F'),
+                            'attrs' => 'maxlength="5" pattern="[A-Za-z0-9]{1,5}" style="text-transform:uppercase" data-pattern-message="' . e(__('Short code: 1 to 5 letters or numbers, e.g. F.')) . '"',
+                            'help' => __('Used in property IDs, e.g. F-00012. Leave blank to use the first letter. Changing it affects new properties only.')])
+                    @endif
                     @if(! empty($meta['icon']))
                         <div class="col-8">
                             <label class="form-label">{{ __('Icon') }}</label>
@@ -54,11 +59,12 @@
         <div class="card table-card">
             <div class="table-responsive">
                 <table class="table">
-                    <thead><tr><th>#</th><th>{{ __('Name (English)') }}</th><th>{{ __('Name (Bengali)') }}</th><th>{{ __('Used by') }}</th><th>{{ __('Status') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
+                    <thead><tr><th>#</th>@if($withCode)<th>{{ __('Short code') }}</th>@endif<th>{{ __('Name (English)') }}</th><th>{{ __('Name (Bengali)') }}</th><th>{{ __('Used by') }}</th><th>{{ __('Status') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
                     <tbody>
                     @forelse($options as $o)
                         <tr class="{{ $o->is_active ? '' : 'row-inactive' }}">
                             <td class="td-main text-muted">{{ $o->sort }}</td>
+                            @if($withCode)<td data-label="{{ __('Short code') }}"><span class="code-pill">{{ $o->short_code ?: '—' }}</span></td>@endif
                             <td data-label="{{ __('Name (English)') }}">@if($o->icon)<i class="bi {{ $o->icon }} me-1 text-gold"></i>@endif<span class="fw-600">{{ $o->label_en }}</span>
                                 @if($o->is_system)<span class="badge badge-soft-secondary ms-1" title="{{ __('Used by the system: can be renamed, not deleted') }}" data-bs-toggle="tooltip">{{ __('System') }}</span>@endif
                                 <div class="cell-sub"><code>{{ $o->key }}</code></div></td>
@@ -80,7 +86,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6">@include('partials.empty', ['icon' => 'bi-list-ul'])</td></tr>
+                        <tr><td colspan="{{ $withCode ? 7 : 6 }}">@include('partials.empty', ['icon' => 'bi-list-ul'])</td></tr>
                     @endforelse
                     </tbody>
                 </table>

@@ -50,6 +50,7 @@ return [
         'requirements' => 'Requirements',
         'inquiries'    => 'Inquiries',
         'leads'        => 'Leads',
+        'messages'     => 'Website Messages',
         'followups'    => 'Follow-ups',
         'calendar'     => 'Activity Calendar',
         'site_visits'  => 'Site Visits',
@@ -67,9 +68,9 @@ return [
 
     // Default role => modules. super_admin always has everything.
     'permissions' => [
-        'manager'             => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'followups', 'site_visits', 'bookings', 'accounts', 'rentals', 'buildings', 'staff', 'reports', 'logs', 'recycle'],
-        'sales_executive'     => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'followups', 'site_visits', 'bookings'],
-        'marketing_executive' => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'followups'],
+        'manager'             => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'messages', 'followups', 'site_visits', 'bookings', 'accounts', 'rentals', 'buildings', 'staff', 'reports', 'logs', 'recycle'],
+        'sales_executive'     => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'messages', 'followups', 'site_visits', 'bookings'],
+        'marketing_executive' => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'messages', 'followups'],
         'land_executive'      => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'followups', 'site_visits'],
         'property_manager'    => ['dashboard', 'calendar', 'properties', 'clients', 'inquiries', 'followups', 'site_visits', 'rentals', 'buildings'],
         'accountant'          => ['dashboard', 'calendar', 'bookings', 'accounts', 'rentals', 'buildings', 'reports'],
@@ -81,7 +82,7 @@ return [
      */
     'dynamic_lists' => [
         'property_types' => [
-            'label' => 'Property Types', 'item' => 'Property Type', 'icon' => true,
+            'label' => 'Property Types', 'item' => 'Property Type', 'icon' => true, 'short_code' => true, // short_code: F-00012 style property ids
             'used_in' => [['properties', 'type'], ['requirements', 'property_type'], ['clients', 'preferred_property_type']],
         ],
         'property_purposes' => [
@@ -92,6 +93,10 @@ return [
             'label' => 'Building Charges', 'item' => 'Charge Type',
             // charges are stored as JSON {key: amount}: the third value tells usageCount() to look inside the JSON
             'used_in' => [['building_units', 'charges', 'json'], ['leases', 'charges', 'json'], ['unit_bills', 'charges', 'json']],
+        ],
+        'lead_priorities' => [
+            'label' => 'Lead Priorities', 'item' => 'Priority', 'icon' => true,
+            'used_in' => [['leads', 'priority']],
         ],
         'expense_categories' => [
             'label' => 'Expense Categories', 'item' => 'Expense Category',
@@ -104,6 +109,50 @@ return [
         'flat'       => 'Flat',
         'house'      => 'House',
         'commercial' => 'Commercial',
+    ],
+
+    /*
+     * Website text the Admin edits in Settings -> Website content. These are the defaults shown until it is edited
+     * (translated with lang/bn.json). Testimonials: one per line, "Name | Role | Words".
+     */
+    'site_content' => [
+        'about_title'    => 'Your trusted partner in property',
+        'about_subtitle' => 'We help families and businesses buy, sell and rent land, flats, houses and commercial space across Dhaka, with honest advice and clear documents.',
+        'about_body'     => '<p>Space Property Management is a full-service real estate company. We list only properties whose documents we have checked, we take buyers on guided site visits, and we stay with our clients until registration and handover.</p><p>Our team of sales, land and legal specialists knows every neighbourhood we work in, so you get a fair price and a safe deal, whether you are buying your first flat, selling ancestral land or renting out an office floor.</p>',
+        'about_mission'  => 'To make every property deal simple, transparent and safe for our clients.',
+        'about_vision'   => 'To be the most trusted property partner in Bangladesh.',
+        'stat_years'     => '12',
+        'stat_clients'   => '2500',
+        'stat_deals'     => '850',
+        'why_1_icon' => 'bi-shield-check', 'why_1_title' => 'Verified documents', 'why_1_text' => 'Every property is checked by our legal team before it is listed.',
+        'why_2_icon' => 'bi-geo-alt',      'why_2_title' => 'Prime locations',    'why_2_text' => 'Hand-picked properties in the best areas of Dhaka and beyond.',
+        'why_3_icon' => 'bi-people',       'why_3_title' => 'Dedicated team',     'why_3_text' => 'Friendly experts guide you from the first visit to registration.',
+        'why_4_icon' => 'bi-cash-coin',    'why_4_title' => 'Fair prices',        'why_4_text' => 'Honest valuation and a clear commission, with no hidden costs.',
+        'testimonials'   => "Tahmina Rahman | Bought a flat in Dhanmondi | The team showed us six flats in one weekend and handled every document. We moved in within a month.\nMahmudul Hasan | Sold land in Purbachal | They found a genuine buyer at a fair price and stayed with me until the registration was done.\nSabrina Haque | Rented an office in Gulshan | Quick, polite and honest. The office was exactly as shown in the photos and video.",
+        'contact_intro'  => 'Have a question or looking for a property? Send us a message and our team will call you back.',
+        'office_hours'   => 'Saturday to Thursday, 10:00 AM to 7:00 PM',
+        'show_team'      => '1',
+    ],
+
+    // Website Contact Us page
+    'message_statuses' => [
+        'new'       => 'New',
+        'read'      => 'Read',
+        'converted' => 'Converted to lead',
+        'closed'    => 'Closed',
+    ],
+    'contact_interests' => [
+        'buy'      => 'Buy a property',
+        'rent'     => 'Rent a property',
+        'sell'     => 'Sell my property',
+        'rent_out' => 'Rent out my property',
+        'other'    => 'Something else',
+    ],
+
+    'lead_priorities' => [
+        'high'   => 'High',
+        'medium' => 'Medium',
+        'low'    => 'Low',
     ],
 
     'property_purposes' => [

@@ -9,7 +9,7 @@
     <link rel="icon" href="{{ asset('assets/img/icon-192.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=4">
 </head>
 <body>
 <div class="auth-wrap">
@@ -53,15 +53,15 @@
                     <label class="form-label">{{ __('Username, email or Staff ID') }}</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
-                        <input type="text" name="username" value="{{ old('username') }}" class="form-control form-control-lg" required autofocus autocomplete="username">
+                        <input placeholder="{{ __('Username, email or Staff ID') }}" type="text" name="username" value="{{ old('username') }}" class="form-control form-control-lg" required autofocus autocomplete="username">
                     </div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">{{ __('Password') }}</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
-                        <input type="password" name="password" id="pw" class="form-control form-control-lg" required autocomplete="current-password">
-                        <button type="button" class="btn btn-light border" onclick="const p=document.getElementById('pw');p.type=p.type==='password'?'text':'password'"><i class="bi bi-eye"></i></button>
+                        <input placeholder="{{ __('Enter your password') }}" type="password" name="password" id="pw" class="form-control form-control-lg" required autocomplete="current-password">
+                        <button title="{{ __('Show / hide password') }}" aria-label="{{ __('Show / hide password') }}" type="button" class="btn btn-light border" onclick="const p=document.getElementById('pw');p.type=p.type==='password'?'text':'password'"><i class="bi bi-eye"></i></button>
                     </div>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mb-4">

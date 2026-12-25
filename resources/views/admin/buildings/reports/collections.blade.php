@@ -12,8 +12,8 @@
 
 <form class="filter-bar" method="GET">
     <div class="row g-2 align-items-end">
-        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="r_from">{{ __('From') }}</label><input type="date" name="from" id="r_from" value="{{ $from->toDateString() }}" class="form-control"></div>
-        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="r_to">{{ __('To') }}</label><input type="date" name="to" id="r_to" value="{{ $to->toDateString() }}" class="form-control"></div>
+        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="r_from">{{ __('From') }}</label><input placeholder="{{ __('From date') }}" type="date" name="from" id="r_from" value="{{ $from->toDateString() }}" class="form-control"></div>
+        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="r_to">{{ __('To') }}</label><input placeholder="{{ __('To date') }}" type="date" name="to" id="r_to" value="{{ $to->toDateString() }}" class="form-control"></div>
         <div class="col-6 col-md-2"><label class="form-label small mb-1">{{ __('Building') }}</label><select name="building_id" class="form-select"><option value="">{{ __('All buildings') }}</option>@foreach($buildings as $id => $n)<option value="{{ $id }}" @selected($buildingId === $id)>{{ $n }}</option>@endforeach</select></div>
         <div class="col-6 col-md-2"><label class="form-label small mb-1">{{ __('Method') }}</label><select name="method" class="form-select"><option value="">{{ __('All') }}</option>@foreach(opts('payment_methods') as $k => $l)<option value="{{ $k }}" @selected(request('method') === $k)>{{ $l }}</option>@endforeach</select></div>
         <div class="col-6 col-md-2"><label class="form-label small mb-1">{{ __('Collected by') }}</label><select name="collected_by" class="form-select"><option value="">{{ __('Anyone') }}</option>@foreach($staff as $id => $n)<option value="{{ $id }}" @selected(uid_input('collected_by') === $id)>{{ $n }}</option>@endforeach</select></div>

@@ -41,8 +41,8 @@
         <div class="col-6 col-md-3 col-lg"><select name="party" class="form-select"><option value="">{{ __('All types') }}</option>@foreach(opts('commission_parties') as $k => $l)<option value="{{ $k }}" @selected(request('party') === $k)>{{ $l }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><select name="status" class="form-select"><option value="">{{ __('All statuses') }}</option>@foreach(opts('commission_statuses') as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select></div>
         <div class="col-6 col-md-3 col-lg"><select name="user_id" class="form-select"><option value="">{{ __('All staff') }}</option>@foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('user_id') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions')
     </div>
 </form>
@@ -57,8 +57,8 @@
                     <td class="td-main">{{ dt($c->date) }}@if($c->note)<div class="cell-sub">{{ $c->note }}</div>@endif</td>
                     <td data-label="{{ __('Type') }}">{!! badge($c->party === 'staff' ? 'site_visit' : ($c->party === 'buyer' ? 'confirmed' : 'in_progress'), $c->partyLabel()) !!}</td>
                     <td data-label="{{ __('Party') }}">{{ $c->partyName() }}</td>
-                    <td data-label="{{ __('Property') }}">@if($c->property)<a href="{{ route('admin.properties.show', $c->property) }}">{{ $c->property->code }}</a>@endif</td>
-                    <td data-label="{{ __('Booking') }}">@if($c->booking)<a href="{{ route('admin.bookings.show', $c->booking) }}">{{ $c->booking->code }}</a>@endif</td>
+                    <td data-label="{{ __('Property') }}">@if($c->property)@if(auth()->user()->canAccess('properties'))@if(can_open($c->property))<a href="{{ route('admin.properties.show', $c->property) }}">{{ $c->property->code }}</a>@else<span>{{ $c->property->code }}</span>@endif @else{{ $c->property->code }}@endif @endif</td>
+                    <td data-label="{{ __('Booking') }}">@if($c->booking)@if(can_open($c->booking))<a href="{{ route('admin.bookings.show', $c->booking) }}">{{ $c->booking->code }}</a>@else<span>{{ $c->booking->code }}</span>@endif @endif</td>
                     <td data-label="{{ __('Amount') }}" class="fw-600 text-nowrap">{{ money($c->amount) }}</td>
                     <td data-label="{{ __('Paid') }}" class="text-success text-nowrap">{{ money($c->paid_amount) }}</td>
                     <td data-label="{{ __('Due') }}" class="text-nowrap {{ $c->dueAmount() > 0 ? 'text-danger' : 'text-muted' }}">{{ money($c->dueAmount()) }}</td>

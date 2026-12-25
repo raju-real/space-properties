@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2-bootstrap-5-theme.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=13">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=20">
     @stack('styles')
 </head>
 <body class="{{ optional(auth()->user())->sidebar_collapsed ? 'sidebar-collapsed' : '' }}">
@@ -47,6 +47,7 @@
         ]],
         ['label' => __('Sales Pipeline'), 'icon' => 'bi-funnel', 'children' => [
             ['route' => 'admin.inquiries.index', 'label' => __('Inquiries'), 'icon' => 'bi-telephone-inbound', 'module' => 'inquiries', 'match' => 'admin.inquiries.*'],
+            ['route' => 'admin.messages.index', 'label' => __('Website Messages'), 'icon' => 'bi-envelope', 'module' => 'messages', 'match' => 'admin.messages.*', 'badge' => $newMessageCount ?? 0],
             ['route' => 'admin.leads.index', 'label' => __('Leads'), 'icon' => 'bi-funnel', 'module' => 'leads', 'match' => ['admin.leads.index', 'admin.leads.create', 'admin.leads.show', 'admin.leads.edit']],
             ['route' => 'admin.leads.board', 'label' => __('Lead Board'), 'icon' => 'bi-kanban', 'module' => 'leads', 'match' => 'admin.leads.board'],
             ['route' => 'admin.follow-ups.index', 'label' => __('Follow-ups'), 'icon' => 'bi-alarm', 'module' => 'followups', 'match' => 'admin.follow-ups.*', 'badge' => $fu],
@@ -176,7 +177,6 @@
                 </a>
             @endif
         @endforeach
-        <a href="{{ route('site.home') }}" target="_blank" class="nav-link mt-2" data-tip="{{ __('View Website') }}"><i class="bi bi-globe2"></i><span>{{ __('View Website') }}</span><i class="bi bi-box-arrow-up-right caret"></i></a>
     </nav>
 </aside>
 <div class="sidebar-backdrop"></div>
@@ -216,9 +216,17 @@
                 <a href="{{ route('admin.requirements.create') }}" class="btn btn-qa" title="{{ __('Add a requirement received on WhatsApp') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                     <i class="bi bi-whatsapp"></i><span class="qa-label">{{ __('Requirement') }}</span></a>
             @endif
+            @if($u->canAccess('messages'))
+                <a href="{{ route('admin.messages.index') }}" class="btn btn-qa {{ request()->routeIs('admin.messages.*') ? 'active' : '' }}" title="{{ ($newMessageCount ?? 0) > 0 ? __('Contact Messages') . ' · ' . __(':count unread', ['count' => $newMessageCount]) : __('Contact Messages') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                    <i class="bi {{ ($newMessageCount ?? 0) > 0 ? 'bi-envelope-paper' : 'bi-envelope' }}"></i><span class="qa-label">{{ __('Contact Messages') }}</span>
+                    @if(($newMessageCount ?? 0) > 0)<span class="badge rounded-pill bg-danger qa-badge">{{ $newMessageCount }}</span>@endif
+                </a>
+            @endif
+            <a href="{{ route('site.home') }}" target="_blank" rel="noopener" class="btn btn-qa" title="{{ __('View Website') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                <i class="bi bi-globe2"></i><span class="qa-label">{{ __('Website') }}</span></a>
             @if($quickAdd)
-                <div class="dropdown">
-                    <button class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false" title="{{ __('Quick add') }}"><i class="bi bi-plus-lg"></i><span class="qa-label">{{ __('Quick add') }}</span></button>
+                <div class="dropdown hover-dropdown">
+                    <button class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Quick add') }}" data-no-tip><i class="bi bi-plus-lg"></i><span class="qa-label">{{ __('Quick add') }}</span><i class="bi bi-chevron-down qa-caret"></i></button>
                     <ul class="dropdown-menu">
                         <li><h6 class="dropdown-header">{{ __('Quick add') }}</h6></li>
                         @foreach($quickAdd as [$r, $icon, $label])
@@ -229,13 +237,28 @@
             @endif
         </div>
         <div class="ms-auto d-flex align-items-center gap-2">
-            <a href="{{ route('admin.search') }}" class="btn btn-light btn-icon d-md-none"><i class="bi bi-search"></i></a>
+            <a href="{{ route('admin.search') }}" title="{{ __('Search') }}" aria-label="{{ __('Search') }}" class="btn btn-light btn-icon d-md-none search-icon-btn"><i class="bi bi-search"></i></a>
             @if($u->canAccess('calendar'))<a href="{{ route('admin.calendar') }}" class="btn btn-light btn-icon d-lg-none" title="{{ __('Activity Calendar') }}"><i class="bi bi-calendar3"></i></a>@endif
-            <div class="dropdown">
-                <button class="btn btn-light btn-icon" data-bs-toggle="dropdown" title="{{ __('Language') }}"><i class="bi bi-translate"></i></button>
+            <a href="{{ route('site.home') }}" target="_blank" rel="noopener" class="btn btn-light btn-icon d-lg-none" title="{{ __('View Website') }}"><i class="bi bi-globe2"></i></a>
+            @if($u->canAccess('messages'))
+                <a href="{{ route('admin.messages.index') }}" class="btn btn-light btn-icon position-relative d-lg-none" title="{{ __('Contact Messages') }}"><i class="bi bi-envelope"></i>
+                    @if(($newMessageCount ?? 0) > 0)<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem">{{ $newMessageCount }}</span>@endif
+                </a>
+            @endif
+            <div class="dropdown hover-dropdown profile-dropdown lang-dropdown">
+                <button class="btn btn-light d-flex align-items-center gap-2 py-1 px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Language') }}" data-no-tip>
+                    <span class="lang-mark"><i class="bi bi-translate"></i></span>
+                    <span class="d-none d-xxl-block small fw-600">{{ app()->getLocale() === 'bn' ? 'বাংলা' : 'English' }}</span>
+                    <i class="bi bi-chevron-down qa-caret d-none d-sm-inline"></i>
+                </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}" href="{{ route('lang.switch', 'en') }}">English</a></li>
-                    <li><a class="dropdown-item {{ app()->getLocale() === 'bn' ? 'active' : '' }}" href="{{ route('lang.switch', 'bn') }}">বাংলা</a></li>
+                    <li><h6 class="dropdown-header">{{ __('Language') }}</h6></li>
+                    @foreach(['en' => ['English', 'EN'], 'bn' => ['বাংলা', 'বাং']] as $code => [$name, $short])
+                        <li><a class="dropdown-item d-flex align-items-center {{ app()->getLocale() === $code ? 'active' : '' }}" href="{{ route('lang.switch', $code) }}">
+                            <span class="lang-code me-2">{{ $short }}</span>{{ $name }}
+                            @if(app()->getLocale() === $code)<i class="bi bi-check-lg ms-auto text-gold"></i>@endif
+                        </a></li>
+                    @endforeach
                 </ul>
             </div>
             @if($u->canAccess('followups'))
@@ -263,20 +286,22 @@
                 </div>
             </div>
             @endif
-            <div class="dropdown">
-                <button class="btn btn-light d-flex align-items-center gap-2 py-1 px-2" data-bs-toggle="dropdown">
+            <div class="dropdown hover-dropdown profile-dropdown">
+                <button class="btn btn-light d-flex align-items-center gap-2 py-1 px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('My Profile') }}" data-no-tip>
                     @if($u->photoUrl())<img src="{{ $u->photoUrl() }}" class="avatar" style="width:30px;height:30px" alt="">@else<span class="avatar" style="width:30px;height:30px;font-size:.75rem">{{ $u->initials() }}</span>@endif
                     <span class="d-none d-sm-block text-start lh-1">
                         <span class="d-block small fw-600">{{ $u->name }}</span>
                         <span class="small-xs text-muted">{{ $u->roleLabel() }}</span>
                     </span>
+                    <i class="bi bi-chevron-down qa-caret d-none d-sm-inline"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="{{ route('admin.profile') }}"><i class="bi bi-person me-2"></i>{{ __('My Profile') }}</a></li>
+                    <li><h6 class="dropdown-header">{{ __('My Account') }}</h6></li>
+                    <li><a class="dropdown-item {{ request()->routeIs('admin.profile') ? 'active' : '' }}" href="{{ route('admin.profile') }}"><i class="bi bi-person-circle me-2 text-gold"></i>{{ __('My Profile') }}</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">@csrf
-                            <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>{{ __('Logout') }}</button>
+                            <button class="dropdown-item item-danger"><i class="bi bi-box-arrow-right me-2"></i>{{ __('Logout') }}</button>
                         </form>
                     </li>
                 </ul>
@@ -325,6 +350,9 @@
                     <input type="text" name="label_en" id="qa_en" class="form-control" maxlength="100" required placeholder="{{ __('e.g. Duplex') }}"><div class="invalid-feedback"></div></div>
                 <div class="col-12"><label class="form-label" for="qa_bn">{{ __('Name (Bengali)') }}</label>
                     <input type="text" name="label_bn" id="qa_bn" class="form-control" maxlength="100" placeholder="{{ __('e.g. ডুপ্লেক্স') }}"><div class="invalid-feedback"></div></div>
+                <div class="col-12" data-qa-short><label class="form-label" for="qa_short">{{ __('Short code') }}</label>
+                    <input type="text" name="short_code" id="qa_short" class="form-control" maxlength="5" style="text-transform:uppercase" placeholder="{{ __('e.g. F') }}">
+                    <div class="form-text">{{ __('Used in property IDs, e.g. F-00012. Leave blank to use the first letter.') }}</div><div class="invalid-feedback"></div></div>
                 <div class="col-12" data-qa-icon><label class="form-label" for="qa_icon">{{ __('Icon') }}</label>
                     <div class="input-group"><span class="input-group-text"><i class="bi bi-house" data-qa-preview></i></span>
                         <input type="text" name="icon" id="qa_icon" class="form-control" value="bi-house" placeholder="bi-house" maxlength="50"></div>
@@ -343,7 +371,7 @@
     window.SPM_LANG = {!! json_encode([
         'active' => __('Active'), 'inactive' => __('Inactive'), 'search' => __('Type to search...'),
         'dupFound' => __('Possible duplicate client:'), 'lostReason' => __('Reason for losing this lead?'),
-        'locale' => app()->getLocale(), 'select' => __('-- Select --'), 'more' => __('Show more'), 'saving' => __('Saving...'), 'currency' => config('crm.currency'), 'required' => __('This field is required.'), 'qaAdded' => __('Added and selected.'), 'qaExisting' => __('This option already exists; it has been selected.'), 'pickDate' => __('Select date'), 'time' => __('Time'), 'paragraph' => __('Paragraph'), 'heading' => __('Heading'), 'subHeading' => __('Sub heading'),
+        'locale' => app()->getLocale(), 'select' => __('-- Select --'), 'more' => __('Show more'), 'saving' => __('Saving...'), 'currency' => config('crm.currency'), 'required' => __('This field is required.'), 'qaAdded' => __('Added and selected.'), 'qaExisting' => __('This option already exists; it has been selected.'), 'pickDate' => __('Select date'), 'pickMonth' => __('Select month'), 'time' => __('Time'), 'paragraph' => __('Paragraph'), 'heading' => __('Heading'), 'subHeading' => __('Sub heading'),
         'editorUrl' => asset('assets/vendor/ckeditor5/ckeditor.js'), 'editorLangUrl' => asset('assets/vendor/ckeditor5/translations/bn.js'),
     ]) !!};
 </script>
@@ -356,7 +384,7 @@
 <script src="{{ asset('assets/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.bn.min.js') }}"></script>
 @endif
 @stack('scripts-before')
-<script src="{{ asset('assets/js/app.js') }}?v=10"></script>
+<script src="{{ asset('assets/js/app.js') }}?v=16"></script>
 @include('partials.form-scripts')
 @stack('scripts')
 </body>

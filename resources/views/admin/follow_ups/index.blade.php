@@ -33,8 +33,8 @@
                 @foreach($staff as $s)<option value="{{ $s->unique_id }}" @selected(uid_input('assigned_to') === $s->unique_id)>{{ $s->name }}</option>@endforeach</select>
         </div>
         @endif
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
-        <div class="col-6 col-md-3 col-lg"><input type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('From date') }}" type="date" name="from" value="{{ request('from') }}" class="form-control"></div>
+        <div class="col-6 col-md-3 col-lg"><input placeholder="{{ __('To date') }}" type="date" name="to" value="{{ request('to') }}" class="form-control"></div>
         @include('partials.filter-actions', ['reset' => route('admin.follow-ups.index', ['tab' => $tab])])
     </div>
 </form>
@@ -54,15 +54,15 @@
                         <div class="small"><i class="bi bi-{{ ['call' => 'telephone', 'whatsapp' => 'whatsapp text-success', 'meeting' => 'people', 'sms' => 'chat-dots', 'email' => 'envelope', 'visit' => 'geo-alt'][$f->method] ?? 'telephone' }}"></i> {{ $f->methodLabel() }}</div>
                     </td>
                     <td data-label="{{ __('Client') }}">
-                        <a href="{{ route('admin.clients.show', $f->client) }}" class="fw-600">{{ optional($f->client)->name }}</a>
+                        @if(can_open($f->client))<a href="{{ route('admin.clients.show', $f->client) }}" class="fw-600">{{ optional($f->client)->name }}</a>@else<span class="fw-600">{{ optional($f->client)->name }}</span>@endif 
                         <div class="cell-sub">
                             <a href="tel:{{ optional($f->client)->mobile }}">{{ optional($f->client)->mobile }}</a>
                             @if(optional($f->client)->whatsappLink())<a href="{{ $f->client->whatsappLink() }}" target="_blank" class="text-success ms-1"><i class="bi bi-whatsapp"></i></a>@endif
                         </div>
                     </td>
                     <td data-label="{{ __('About') }}" class="small">
-                        @if($f->requirement)<a href="{{ route('admin.requirements.show', $f->requirement) }}" class="code-pill">{{ $f->requirement->code }}</a>@endif
-                        @if($f->lead)<a href="{{ route('admin.leads.show', $f->lead) }}" class="code-pill">{{ $f->lead->code }}</a>@endif
+                        @if($f->requirement)@if(can_open($f->requirement))<a href="{{ route('admin.requirements.show', $f->requirement) }}" class="code-pill">{{ $f->requirement->code }}</a>@else<span class="code-pill">{{ $f->requirement->code }}</span>@endif @endif
+                        @if($f->lead)@if(auth()->user()->canAccess('leads') && $f->lead->isVisibleTo(auth()->user()))@if(can_open($f->lead))<a href="{{ route('admin.leads.show', $f->lead) }}" class="code-pill">{{ $f->lead->code }}</a>@else<span class="code-pill">{{ $f->lead->code }}</span>@endif @else<span class="code-pill">{{ $f->lead->code }}</span>@endif @endif
                         @if($f->property)<div class="text-muted">{{ $f->property->code }} · {{ \Illuminate\Support\Str::limit($f->property->title, 25) }}</div>@endif
                     </td>
                     <td data-label="{{ __('Note') }}" class="small" style="max-width:280px">
@@ -75,7 +75,7 @@
                         @if($f->status === 'pending')
                             <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#done{{ $f->unique_id }}"><i class="bi bi-check2"></i> {{ __('Done') }}</button>
                         @endif
-                        <a href="{{ route('admin.follow-ups.edit', $f) }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
+                        <a href="{{ route('admin.follow-ups.edit', $f) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}" class="btn btn-sm btn-icon btn-light"><i class="bi bi-pencil"></i></a>
                         @include('partials.delete', ['action' => route('admin.follow-ups.destroy', $f)])
                     </td>
                 </tr>
@@ -108,7 +108,7 @@
                     <div class="p-3 rounded-3" style="background:var(--spm-bg)">
                         <div class="fw-600 small mb-2"><i class="bi bi-arrow-repeat"></i> {{ __('Schedule next follow-up (optional)') }}</div>
                         <div class="row g-2">
-                            <div class="col-7"><input type="datetime-local" name="next_follow_up_at" class="form-control form-control-sm"></div>
+                            <div class="col-7"><input placeholder="{{ __('Next follow-up (optional)') }}" type="datetime-local" name="next_follow_up_at" class="form-control form-control-sm"></div>
                             <div class="col-5"><select name="next_method" class="form-select form-select-sm">@foreach(opts('followup_methods') as $k => $l)<option value="{{ $k }}" @selected($f->method === $k)>{{ $l }}</option>@endforeach</select></div>
                             <div class="col-12"><input name="next_note" class="form-control form-control-sm" placeholder="{{ __('Next follow-up note') }}"></div>
                         </div>

@@ -36,7 +36,7 @@
             </div>
             <div class="col-auto"><h2 class="h5 fw-bold mb-0 cal-title">{{ $month->copy()->locale($loc)->translatedFormat('F Y') }}</h2></div>
             <div class="col-6 col-md-3 col-xl-2 ms-md-auto">
-                <input type="month" name="month" value="{{ $month->format('Y-m') }}" class="form-control" onchange="this.form.submit()" aria-label="{{ __('Month') }}">
+                <input placeholder="{{ __('Select month') }}" type="month" name="month" value="{{ $month->format('Y-m') }}" class="form-control" onchange="this.form.submit()" aria-label="{{ __('Month') }}">
             </div>
             @if($staff && count($staff))
                 <div class="col-6 col-md-3 col-xl-2">

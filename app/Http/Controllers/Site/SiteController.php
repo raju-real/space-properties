@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Client;
+use App\Models\ContactMessage;
 use App\Models\FollowUp;
 use App\Models\Inquiry;
 use App\Models\Lead;
 use App\Models\Property;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,8 +22,56 @@ class SiteController extends Controller
         $latest = Property::published()->with('coverPhoto')->withCount(['photos', 'videos'])->latest()->limit(9)->get();
         $typeCounts = Property::published()->selectRaw('type, COUNT(*) total')->groupBy('type')->pluck('total', 'type');
         $locations = Property::published()->select('location')->distinct()->orderBy('location')->limit(50)->pluck('location');
+        $stats = $this->stats();
 
-        return view('site.home', compact('featured', 'latest', 'typeCounts', 'locations'));
+        return view('site.home', compact('featured', 'latest', 'typeCounts', 'locations', 'stats'));
+    }
+
+    public function about()
+    {
+        $team = site_text('show_team') === '1'
+            ? User::where('is_active', true)->where('role', '!=', 'super_admin')->orderByRaw("FIELD(role, 'manager') desc")->orderBy('name')->limit(8)->get()
+            : collect();
+        $stats = $this->stats();
+
+        return view('site.about', compact('team', 'stats'));
+    }
+
+    public function contact()
+    {
+        return view('site.contact');
+    }
+
+    /** Contact Us form -> a Website Message that staff can read and turn into a lead */
+    public function sendMessage(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'mobile' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{8,20}$/'],
+            'email' => 'nullable|email|max:150',
+            'interest' => 'required|in:' . implode(',', array_keys(config('crm.contact_interests'))),
+            'subject' => 'nullable|string|max:150',
+            'message' => 'required|string|min:5|max:3000',
+            'website' => 'nullable|max:0', // honeypot - must stay empty
+        ], [
+            'mobile.regex' => __('Please enter a valid mobile number.'),
+        ]);
+        unset($data['website']);
+
+        ContactMessage::create($data + ['status' => 'new', 'ip' => $request->ip()]);
+
+        return redirect()->route('site.contact')->with('success', __('Thank you! Your message has been sent. Our team will contact you shortly.'));
+    }
+
+    /** Numbers shown on the home and About pages */
+    private function stats(): array
+    {
+        return [
+            'years' => (int) site_text('stat_years'),
+            'clients' => (int) site_text('stat_clients'),
+            'deals' => (int) site_text('stat_deals'),
+            'listings' => Property::published()->count(),
+        ];
     }
 
     public function index(Request $request)
@@ -50,7 +100,14 @@ class SiteController extends Controller
 
     public function show(string $code)
     {
-        $property = Property::published()->where('code', $code)->with(['photos', 'videos'])->firstOrFail();
+        $property = Property::published()->where('code', $code)->with(['photos', 'videos'])->first();
+        if (! $property) {
+            // links shared before property IDs used the type code (PRP-00012) move to the new ID (F-00012)
+            $old = preg_match('/^PRP-(\d{5,})$/i', $code, $m) ? Property::published()->whereKey((int) $m[1])->value('code') : null;
+            abort_unless($old, 404);
+
+            return redirect()->route('site.property', $old, 301);
+        }
         $similar = Property::published()->with('coverPhoto')->withCount(['photos', 'videos'])->where('id', '!=', $property->id)
             ->where('type', $property->type)->where('purpose', $property->purpose)
             ->orderByRaw('location = ? desc', [$property->location])->latest()->limit(3)->get();

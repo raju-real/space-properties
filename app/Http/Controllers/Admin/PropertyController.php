@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HandlesDocuments;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Property;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
 
 class PropertyController extends Controller
 {
+    use HandlesDocuments;
+
     public function index(Request $request)
     {
         $query = Property::query()->with(['coverPhoto', 'assignee'])->withCount('inquiries')
@@ -59,8 +62,12 @@ class PropertyController extends Controller
     {
         $data = $this->validated($request);
         $data['created_by'] = $request->user()->id;
+        // no ID typed: the created hook builds one from the type's short code (F-00012)
+        if (empty($data['code'])) unset($data['code']);
         $property = Property::create($data);
+        $this->saveThumbnail($request, $property);
         $this->storeMedia($request, $property);
+        $this->storeDocuments($request, $property);
 
         return redirect()->route('admin.properties.show', $property)->with('success', __('Property :code added successfully.', ['code' => $property->code]));
     }
@@ -68,7 +75,7 @@ class PropertyController extends Controller
     public function show(Property $property)
     {
         $property->load([
-            'photos', 'videos', 'documents', 'assignee', 'creator', 'activeRental.tenant',
+            'photos', 'videos', 'documents.uploader', 'assignee', 'creator', 'activeRental.tenant',
             'inquiries' => fn ($q) => $q->with(['client', 'receiver'])->latest('inquiry_at'),
             'leads' => fn ($q) => $q->with(['client', 'assignee'])->latest(),
             'siteVisits' => fn ($q) => $q->with(['client', 'assignee'])->latest('visit_at'),
@@ -92,8 +99,18 @@ class PropertyController extends Controller
 
     public function update(Request $request, Property $property)
     {
-        $property->update($this->validated($request));
+        $data = $this->validated($request, $property);
+        if (empty($data['code'])) {
+            // the ID was cleared: build the automatic one again
+            $data['code'] = $property->autoCode($data['type']);
+        } elseif ($data['code'] === $property->code && $data['type'] !== $property->type && $property->hasAutoCode($property->type)) {
+            // the type changed and the ID was still automatic: follow the new type (F-00012 -> L-00012)
+            $data['code'] = $property->autoCode($data['type']);
+        }
+        $property->update($data);
+        $this->saveThumbnail($request, $property);
         $this->storeMedia($request, $property);
+        $this->storeDocuments($request, $property);
 
         return redirect()->route('admin.properties.show', $property)->with('success', __('Property updated successfully.'));
     }
@@ -237,9 +254,14 @@ class PropertyController extends Controller
 
     // ---------------------------------------------------------------------
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Property $property = null): array
     {
+        $code = $request->filled('code') ? strtoupper(trim((string) $request->input('code'))) : null;
+        // new property, ID left as the form suggested it: build it from the real record number after saving
+        if (! $property && $code !== null && $code === strtoupper(trim((string) $request->input('code_auto')))) $code = null;
+        $request->merge(['code' => $code]);
         $data = $request->validate([
+            'code' => ['nullable', 'string', 'max:20', 'regex:/^[A-Z0-9]+(-[A-Z0-9]+)*$/', Rule::unique('properties', 'code')->ignore($property?->id)],
             'title' => 'required|string|max:255',
             'type' => ['required', Rule::in(array_keys(config('crm.property_types_all', config('crm.property_types'))))],
             'purpose' => ['required', Rule::in(array_keys(config('crm.property_purposes_all', config('crm.property_purposes'))))],
@@ -263,9 +285,13 @@ class PropertyController extends Controller
             'commission_note' => 'nullable|string|max:255',
             'status' => ['required', Rule::in(array_keys(config('crm.property_statuses')))],
             'assigned_to' => 'nullable|exists:users,id',
-        ] + $this->mediaRules(), $this->mediaMessages(), $this->mediaAttributes($request));
+            'thumbnail' => $this->thumbnailRules($property),
+        ] + $this->mediaRules() + $this->documentRules(), $this->mediaMessages() + $this->documentMessages() + $this->thumbnailMessages() + [
+            'code.unique' => __('This property ID is already used by another property.'),
+            'code.regex' => __('Use letters, numbers and dashes only, e.g. F-00012.'),
+        ], $this->mediaAttributes($request) + ['code' => __('Property ID')]);
 
-        $data = $this->clean(collect($data)->except(['photos', 'videos', 'documents', 'video_url'])->all());
+        $data = $this->clean(collect($data)->except(['photos', 'videos', 'documents', 'video_url', 'thumbnail'])->all());
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['price_negotiable'] = $request->boolean('price_negotiable');
@@ -292,8 +318,6 @@ class PropertyController extends Controller
                     }
                 }
             }],
-            'documents' => 'nullable|array|max:20',
-            'documents.*' => 'file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:' . $u['document_max_kb'],
         ];
     }
 
@@ -308,10 +332,7 @@ class PropertyController extends Controller
             'photos.*.max' => __(':attribute is too large. Maximum photo size is :mb MB.', ['mb' => $mb('photo_max_kb')]),
             'videos.*.mimes' => __(':attribute is not a supported video. Use MP4, WEBM or MOV.'),
             'videos.*.max' => __(':attribute is too large. Maximum video size is :mb MB.', ['mb' => $mb('video_max_kb')]),
-            'documents.*.mimes' => __(':attribute is not an allowed document. Use PDF, Word, Excel, JPG or PNG.'),
-            'documents.*.max' => __(':attribute is too large. Maximum document size is :mb MB.', ['mb' => $mb('document_max_kb')]),
             'photos.max' => __('You can upload at most :max photos at a time.'),
-            'documents.max' => __('You can upload at most :max documents at a time.'),
             'videos.max' => __('You can upload at most :max videos at a time.'),
             'video_url.url' => __('The video link must be a full web address (https://...).'),
         ];
@@ -321,7 +342,7 @@ class PropertyController extends Controller
     private function mediaAttributes(Request $request): array
     {
         $names = [];
-        foreach (['photos', 'videos', 'documents'] as $field) {
+        foreach (['photos', 'videos'] as $field) {
             foreach ((array) $request->file($field, []) as $i => $file) {
                 $names["$field.$i"] = $file ? '"' . Str::limit($file->getClientOriginalName(), 60) . '"' : $field;
             }
@@ -335,7 +356,56 @@ class PropertyController extends Controller
         $request->validate($this->mediaRules(), $this->mediaMessages(), $this->mediaAttributes($request));
     }
 
-    /** Saves uploaded photos/videos (public) and documents (private). Returns the number of files saved. */
+    /** Thumbnail: required until the property has one; a photo (JPG/PNG/WEBP) or a video (MP4/WEBM/MOV) */
+    private function thumbnailRules(?Property $property): array
+    {
+        $u = config('crm.upload');
+
+        return [$property?->thumbnail ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm,mov', 'max:' . max($u['photo_max_kb'], $u['video_max_kb']),
+            function ($attr, $file, $fail) use ($u) {
+                if (str_starts_with((string) $file->getMimeType(), 'image/') && $file->getSize() > $u['photo_max_kb'] * 1024) {
+                    $fail(__('The thumbnail photo is too large. Maximum photo size is :mb MB.', ['mb' => round($u['photo_max_kb'] / 1024)]));
+                }
+            }];
+    }
+
+    private function thumbnailMessages(): array
+    {
+        return [
+            'thumbnail.required' => __('Add a thumbnail: a photo or a short video. It is shown first on the website.'),
+            'thumbnail.mimes' => __('The thumbnail must be a JPG, PNG or WEBP photo, or an MP4, WEBM or MOV video.'),
+            'thumbnail.max' => __('The thumbnail is too large. Maximum video size is :mb MB.', ['mb' => round(config('crm.upload.video_max_kb') / 1024)]),
+        ];
+    }
+
+    /** Stores a new thumbnail on the public uploads disk and removes the old file */
+    private function saveThumbnail(Request $request, Property $property): void
+    {
+        $file = $request->file('thumbnail');
+        if (! $file || ! $file->isValid()) return;
+        $ext = strtolower($file->getClientOriginalExtension());
+        $video = in_array($ext, ['mp4', 'webm', 'mov'], true);
+        if (! $video && ! in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) return; // second line of defence
+        $path = $file->storeAs('properties/' . $property->id, 'thumb-' . Str::random(16) . '.' . $ext, 'uploads');
+        $property->deleteThumbnailFile();
+        $property->forceFill(['thumbnail' => $path, 'thumbnail_type' => $video ? 'video' : 'image'])->saveQuietly();
+    }
+
+    /** Titled documents ("add more" rows); private: Admin, Manager and the assigned staff member only */
+    private function storeDocuments(Request $request, Property $property): void
+    {
+        // documents[i][file]: hasFile() does not look inside nested rows
+        if (collect($request->file('documents', []))->flatten()->filter()->isEmpty()) return;
+        if (! $property->canViewDocuments($request->user())) {
+            session()->flash('warning', __('Documents were not saved: only Admin, Manager and the assigned staff member can manage property documents.'));
+
+            return;
+        }
+        $count = $this->saveDocuments($request, $property);
+        if ($count) ActivityLog::record('documents_uploaded', $property, $count . ' document(s) uploaded');
+    }
+
+    /** Saves uploaded photos and videos (public). Returns the number of files saved. */
     private function authorizeDocument(PropertyMedia $media): void
     {
         if ($media->type !== 'document') return;
@@ -344,24 +414,19 @@ class PropertyController extends Controller
 
     private function storeMedia(Request $request, Property $property): int
     {
-        $docsAllowed = $property->canViewDocuments(auth()->user());
-        if (! $docsAllowed && $request->hasFile('documents')) {
-            session()->flash('warning', __('Documents were not saved: only Admin, Manager and the assigned staff member can manage property documents.'));
-        }
         $count = 0;
         $folder = 'properties/' . $property->id;
         $sort = (int) $property->media()->max('sort');
 
-        foreach (['photos' => ['photo', 'uploads'], 'videos' => ['video', 'uploads'], 'documents' => ['document', 'private']] as $field => [$type, $disk]) {
-            if ($type === 'document' && ! $docsAllowed) continue;
+        foreach (['photos' => ['photo', 'uploads'], 'videos' => ['video', 'uploads']] as $field => [$type, $disk]) {
             foreach ((array) $request->file($field, []) as $file) {
                 if (! $file || ! $file->isValid()) continue;
                 // second line of defence: only known-safe extensions are ever written to disk
                 $ext = strtolower($file->getClientOriginalExtension());
-                $allowed = ['photo' => ['jpg', 'jpeg', 'png', 'webp'], 'video' => ['mp4', 'webm', 'mov'], 'document' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png']][$type];
+                $allowed = ['photo' => ['jpg', 'jpeg', 'png', 'webp'], 'video' => ['mp4', 'webm', 'mov']][$type];
                 if (! in_array($ext, $allowed, true)) continue;
                 $name = Str::random(20) . '.' . $ext;
-                $path = $file->storeAs($folder . ($type === 'document' ? '/docs' : ''), $name, $disk);
+                $path = $file->storeAs($folder, $name, $disk);
                 $property->media()->create([
                     'type' => $type, 'disk' => $disk, 'path' => $path,
                     'original_name' => Str::limit($file->getClientOriginalName(), 250, ''),

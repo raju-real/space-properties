@@ -78,7 +78,7 @@
                         <div class="small text-muted text-truncate" style="max-width:260px" title="{{ $r->details }}">{{ $r->details }}</div>
                     </td>
                     <td data-label="{{ __('Client') }}">
-                        <a href="{{ route('admin.clients.show', $r->client) }}" class="fw-600">{{ optional($r->client)->name }}</a>
+                        @if(can_open($r->client))<a href="{{ route('admin.clients.show', $r->client) }}" class="fw-600">{{ optional($r->client)->name }}</a>@else<span class="fw-600">{{ optional($r->client)->name }}</span>@endif 
                         <div class="cell-sub">{{ optional($r->client)->mobile }}</div>
                     </td>
                     <td data-label="{{ __('Looking for') }}" class="small">
