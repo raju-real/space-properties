@@ -27,6 +27,7 @@ class RecycleBinController extends Controller
         'building_units' => [\App\Models\BuildingUnit::class, 'Building Units'],
         'tenants' => [\App\Models\Tenant::class, 'Tenants'],
         'leases' => [\App\Models\Lease::class, 'Rent Agreements'],
+        'land_leases' => [\App\Models\LandLease::class, 'Land Leases'],
         'staff' => [\App\Models\User::class, 'Staff'],
     ];
 
@@ -54,6 +55,13 @@ class RecycleBinController extends Controller
             $model->unit->update(['status' => 'occupied']);
 
             return back()->with('success', __('Record restored successfully.') . ' ' . __('Create its monthly bills again from Monthly Collection.'));
+        }
+        if ($type === 'land_leases') {
+            // a running land lease marks its land as rented again; its bills were removed with it
+            $model->restore();
+            $model->property?->syncOccupancy();
+
+            return back()->with('success', __('Record restored successfully.') . ' ' . __('Create its bills again from Land Rent Collection.'));
         }
         $model->restore();
         if ($type === 'staff') {

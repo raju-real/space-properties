@@ -74,11 +74,11 @@ class Client extends Model
     public function typeLabel(): string { return self::optionLabel('client_types', $this->type); }
     public function sourceLabel(): string { return self::optionLabel('sources', $this->source); }
 
-    public function whatsappLink(): ?string
+    public function whatsappLink(?string $text = null): ?string
     {
         $n = self::normalizePhone($this->whatsapp ?: $this->mobile);
 
-        return $n ? 'https://wa.me/88' . $n : null;
+        return $n ? 'https://wa.me/88' . $n . ($text ? '?text=' . rawurlencode($text) : '') : null;
     }
 
     public function budgetLabel(): string

@@ -21,6 +21,7 @@
                 @if($u->canAccess('bookings'))<li><a class="dropdown-item" href="{{ route('admin.bookings.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-journal-check me-2"></i>{{ __('New booking') }}</a></li>@endif
                 @if($u->canAccess('rentals'))<li><a class="dropdown-item" href="{{ route('admin.rentals.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-key me-2"></i>{{ __('Rent out') }}</a></li>@endif
                 @if($u->canAccess('buildings'))<li><a class="dropdown-item" href="{{ route('admin.buildings.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-building me-2"></i>{{ __('Manage as building (units & tenants)') }}</a></li>@endif
+                @if($u->canAccess('lands'))<li><a class="dropdown-item" href="{{ route('admin.land-leases.create', ['property_id' => $property->unique_id]) }}"><i class="bi bi-map me-2"></i>{{ __('Lease out land') }}</a></li>@endif
             </ul>
         </div>
         <a href="{{ route('admin.properties.edit', $property) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>{{ __('Edit') }}</a>
@@ -272,6 +273,25 @@
                         <span class="small text-muted">{{ $b->occupied_count }} / {{ $b->units_count }} {{ __('rented') }}</span>
                     </a>
                 @endforeach
+            </div>
+        </div>
+        @endif
+
+        @php $landLeases = $u->canAccess('lands') ? $property->landLeases()->with('client:id,unique_id,name,mobile')->withDues()->orderByRaw("status = 'active' desc")->latest('start_date')->get() : collect(); @endphp
+        @if($landLeases->isNotEmpty() || ($u->canAccess('lands') && $property->type === 'land'))
+        <div class="card mb-3">
+            <div class="card-header"><span class="title"><i class="bi bi-map"></i>{{ __('Land Leases') }}</span>
+                <a href="{{ route('admin.land-leases.create', ['property_id' => $property->unique_id]) }}" class="small"><i class="bi bi-plus"></i> {{ __('Lease out land') }}</a></div>
+            <div class="list-group list-group-flush">
+                @forelse($landLeases as $ll)
+                    <a href="{{ route('admin.land-leases.show', $ll) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2">
+                        <span><span class="fw-600">{{ optional($ll->client)->name }}</span> {!! badge($ll->status, $ll->statusLabel()) !!}
+                            <div class="cell-sub">{{ $ll->code }} · {{ $ll->portion ?: __('Whole land') }} · {{ money($ll->rent_amount) }} {{ $ll->perLabel() }}</div></span>
+                        @if($ll->due_sum > 0)<span class="small text-danger fw-600 text-nowrap">{{ __('Due') }} {{ money($ll->due_sum) }}</span>@endif
+                    </a>
+                @empty
+                    <div class="list-group-item small text-muted">{{ __('This land is not leased out yet.') }}</div>
+                @endforelse
             </div>
         </div>
         @endif

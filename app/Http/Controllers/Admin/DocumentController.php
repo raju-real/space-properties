@@ -74,6 +74,7 @@ class DocumentController extends Controller
 
             return;
         }
-        abort_unless($user->canAccess('buildings'), 403);
+        // land lease documents: the Land Management module; tenant, agreement and building documents: Building Management
+        abort_unless($user->canAccess($owner instanceof \App\Models\LandLease ? 'lands' : 'buildings'), 403);
     }
 }

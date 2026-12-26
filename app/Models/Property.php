@@ -43,6 +43,18 @@ class Property extends Model
     public function rentals() { return $this->hasMany(Rental::class); }
     public function buildings() { return $this->hasMany(Building::class); }
     public function activeRental() { return $this->hasOne(Rental::class)->where('status', 'active')->latestOfMany(); }
+    public function landLeases() { return $this->hasMany(LandLease::class)->latest('start_date'); }
+
+    /** Let out (a running rental or land lease) => status "rented"; free again => back to "available" */
+    public function syncOccupancy(): void
+    {
+        $occupied = $this->rentals()->where('status', 'active')->exists() || $this->landLeases()->where('status', 'active')->exists();
+        if ($occupied && $this->status !== 'rented') {
+            $this->update(['status' => 'rented']);
+        } elseif (! $occupied && $this->status === 'rented') {
+            $this->update(['status' => 'available']);
+        }
+    }
     public function maintenance() { return $this->hasMany(MaintenanceRecord::class); }
     public function commissions() { return $this->hasMany(Commission::class); }
     public function assignee() { return $this->belongsTo(User::class, 'assigned_to')->withTrashed(); }

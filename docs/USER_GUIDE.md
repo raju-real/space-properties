@@ -1,5 +1,7 @@
 # User Guide (Staff Training)
 
+A step-by-step **Bangla manual** with screenshots is in `docs/manual-bn/` (`index.html`, or `user-manual-bn.pdf` to print).
+
 Open the CRM at `http://<office-pc>/space-properties/admin`. Log in with the **username, email or Staff ID** and the password that the Admin gave you. Use the **বাংলা / English** button at the top to switch the language. On a phone, choose **Add to Home screen** to use the CRM like an app.
 
 ## Who can do what
@@ -127,6 +129,30 @@ Use this for a whole building with many units, each with its own rent and bills.
 7. **When a tenant leaves:** open the agreement and click **End agreement**. The unit becomes vacant. Unpaid bills stay in the Due Report until they are collected.
 
 A wrong money receipt can be deleted (Admin or Manager only). The months it paid become due again. An agreement that has received money cannot be deleted. End it instead.
+## 7c. Land Management (land leased out, rent by month, quarter, half-year or year)
+
+Use this when a piece of land (or part of it) is leased to a client and the rent is paid by a cycle. It is in the left menu under **Properties → Land Management**: **Land Leases**, **Land Rent Collection**, **Land Due Report** and **Land Collection Report**.
+
+1. **Add the land as a property** (type **Land**) if it is not in the CRM yet. Then open the property and choose **Quick actions → Lease out land**, or go to **Land Leases → New Land Lease**.
+2. **Fill in the lease:**
+   - **Land / property** and the **Lessee (client)**. Use **+ New client** if the lessee is new.
+   - **Portion leased** (for example "North side"), **Land area** and **Land use** (agriculture, shops, warehouse...). One land can have several leases for different portions.
+   - **Billing cycle:** Monthly, Quarterly (3 months), Half-yearly (6 months), Yearly, **Every N months** (type the months) or **One time** (one bill for the whole term; needs an expiry date).
+   - **Rent per period** is the amount of one bill (for a yearly lease, the yearly rent). **Pay within (days)** says how many days after a period starts the bill must be paid; after that it shows as overdue.
+   - **Rent increase (%)** and **Increase every (years)**, for example 5% every 2 years. New bills use the increased rent automatically.
+   - Start and expiry dates, security deposit, advance, notice period, responsible staff, terms (from **Lease template**) and documents (deed, mutation papers...).
+   - Leave **Create the bills of periods that have started** ticked to bill the periods that have already begun.
+   - The land is marked **Rented**.
+3. **Collect rent in Land Rent Collection:**
+   - The cards show the total due, the overdue amount and the money received this month and year.
+   - If a yellow bar says periods have started without a bill, click **Create due bills now**.
+   - Each line is one lease with its unpaid periods. Click **Collect**, choose **Pay up to period**, check the amount and click **Collect & make receipt**. The oldest period is paid first; part payments are allowed.
+   - Each payment makes one money receipt (LR-000001...). Print it right away, or later from the lease page. 🖨 prints the bill with earlier dues; the WhatsApp button sends a reminder.
+4. **On the lease page** you see every bill and receipt. ✏️ changes one bill (for example a discount or a new pay-by date). A bill with no payment can be deleted.
+5. **Reports:** the **Land Due Report** lists who owes what on a date, with the unpaid periods and how many days overdue (filter "90 days or more" for the worst cases). The **Land Collection Report** shows money received in a date range, by method, land and staff. Both can be printed or saved as Excel (CSV).
+6. **When the lease ends:** open it and click **End lease**. The land becomes available again unless another lease runs on it. Unpaid bills stay in the Land Due Report.
+
+A lease that has received money cannot be deleted. End it instead. A wrong money receipt can be deleted by the Admin or Manager; the periods it paid become due again.
 ## 8. Accounts & reports
 
 - **Accounts:** shows company income, commission, dues, expenses and net profit for the selected period. Enter expenses under **Expenses**.

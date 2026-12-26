@@ -154,13 +154,6 @@ class RentalController extends Controller
     /** Occupied property => status "rented"; vacant => back to "available" */
     private function syncProperty(Rental $rental): void
     {
-        $property = Property::find($rental->property_id);
-        if (! $property) return;
-        $occupied = $property->rentals()->where('status', 'active')->exists();
-        if ($occupied && $property->status !== 'rented') {
-            $property->update(['status' => 'rented']);
-        } elseif (! $occupied && $property->status === 'rented') {
-            $property->update(['status' => 'available']);
-        }
+        Property::find($rental->property_id)?->syncOccupancy(); // a land lease also keeps it "rented"
     }
 }

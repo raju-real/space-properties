@@ -62,6 +62,7 @@ return [
         'accounts'     => 'Commission & Accounts',
         'rentals'      => 'Rentals',
         'buildings'    => 'Building Management',
+        'lands'        => 'Land Management',
         'staff'        => 'Staff',
         'reports'      => 'Reports',
         'backups'      => 'Backup & Restore',
@@ -72,12 +73,12 @@ return [
 
     // Default role => modules. super_admin always has everything.
     'permissions' => [
-        'manager'             => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'messages', 'followups', 'site_visits', 'bookings', 'accounts', 'rentals', 'buildings', 'staff', 'reports', 'logs', 'recycle'],
+        'manager'             => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'messages', 'followups', 'site_visits', 'bookings', 'accounts', 'rentals', 'buildings', 'lands', 'staff', 'reports', 'logs', 'recycle'],
         'sales_executive'     => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'messages', 'followups', 'site_visits', 'bookings'],
         'marketing_executive' => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'leads', 'messages', 'followups'],
-        'land_executive'      => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'followups', 'site_visits'],
-        'property_manager'    => ['dashboard', 'calendar', 'properties', 'clients', 'inquiries', 'followups', 'site_visits', 'rentals', 'buildings'],
-        'accountant'          => ['dashboard', 'calendar', 'bookings', 'accounts', 'rentals', 'buildings', 'reports'],
+        'land_executive'      => ['dashboard', 'calendar', 'properties', 'clients', 'requirements', 'inquiries', 'followups', 'site_visits', 'lands'],
+        'property_manager'    => ['dashboard', 'calendar', 'properties', 'clients', 'inquiries', 'followups', 'site_visits', 'rentals', 'buildings', 'lands'],
+        'accountant'          => ['dashboard', 'calendar', 'bookings', 'accounts', 'rentals', 'buildings', 'lands', 'reports'],
     ],
 
     /*
@@ -97,6 +98,10 @@ return [
             'label' => 'Building Charges', 'item' => 'Charge Type',
             // charges are stored as JSON {key: amount}: the third value tells usageCount() to look inside the JSON
             'used_in' => [['building_units', 'charges', 'json'], ['leases', 'charges', 'json'], ['unit_bills', 'charges', 'json']],
+        ],
+        'land_uses' => [
+            'label' => 'Land Uses', 'item' => 'Land Use',
+            'used_in' => [['land_leases', 'land_use']],
         ],
         'lead_priorities' => [
             'label' => 'Lead Priorities', 'item' => 'Priority', 'icon' => true,
@@ -349,6 +354,30 @@ return [
         'maintenance' => 'Under Maintenance',
     ],
 
+    // Land Management: how often a land lease is billed (months per bill; custom = the number typed on the lease)
+    'land_billing_cycles' => [
+        'monthly'     => 'Monthly',
+        'quarterly'   => 'Quarterly (every 3 months)',
+        'half_yearly' => 'Half-yearly (every 6 months)',
+        'yearly'      => 'Yearly',
+        'custom'      => 'Every N months (custom)',
+        'one_time'    => 'One time (whole term at once)',
+    ],
+    'land_cycle_months' => ['monthly' => 1, 'quarterly' => 3, 'half_yearly' => 6, 'yearly' => 12],
+
+    // first-install defaults of Dropdown Options -> Land Uses
+    'land_uses' => [
+        'agriculture'  => 'Agriculture / Farming',
+        'shops'        => 'Shops / Market',
+        'warehouse'    => 'Warehouse / Godown',
+        'parking'      => 'Parking / Open yard',
+        'fish_farming' => 'Fish farming (pond)',
+        'brick_field'  => 'Brick field',
+        'construction' => 'Construction / Project site',
+        'advertising'  => 'Billboard / Advertising',
+        'other'        => 'Other',
+    ],
+
     'lease_statuses' => [
         'active' => 'Active',
         'ended'  => 'Ended',
@@ -396,6 +425,7 @@ return [
         'unit_id' => \App\Models\BuildingUnit::class,
         'tenant_id' => \App\Models\Tenant::class,
         'lease_id' => \App\Models\Lease::class,
+        'land_lease_id' => \App\Models\LandLease::class,
         'user_id' => \App\Models\User::class,
         'assigned_to' => \App\Models\User::class,
         'received_by' => \App\Models\User::class,

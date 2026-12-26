@@ -124,6 +124,19 @@ Module key `buildings` (role permission matrix; by default Super Admin, Manager,
   - Global search covers tenants and buildings.
   - The property page shows linked buildings.
 
+## Land Management
+
+Module key `lands` (by default Super Admin, Manager, Land Executive, Property Manager and Accountant). Menu: a "Land Management" section inside the Properties group (`'section'` key of a menu child, rendered as `.submenu-section`). Migration `2026_01_10_000001_create_land_management_tables.php`.
+
+- **Tables:**
+  - `land_leases` (LL-): `property_id`, `client_id` (the lessee is a CRM client), `portion`, `land_area`, `land_use` (dynamic list `land_uses`), `billing_cycle` (monthly / quarterly / half_yearly / yearly / custom / one_time), `cycle_months` (custom only), `rent_amount` (per period), `increment_percent` + `increment_years`, deposit, advance, `due_days`, `notice_months`, `terms` (HTML with `[tokens]`), status / `ended_on`.
+  - `land_bills` (LB-): one row per lease per period, `period_start` / `period_end`, unique `(land_lease_id, period_start)`, `due_date = period_start + due_days`.
+  - `land_collections`: one row per bill paid; the rows of one payment share `receipt_no` LR-000001.
+- **Period maths (`LandLease`):** `monthsPerPeriod()` (null = one time), `periodStarts($upto)`, `periodRange($start)` (a period is cut at the expiry / end date), `amountFor($start)` (rent with the increase steps, pro-rated when the last period is short), `currentRent()`, `nextPeriodStart()`. `scopeWithDues($all)` adds `due_sum` (and `overdue_sum`, `open_count`, `oldest_due`) as sub-selects, because Laravel 9's `withSum` cannot sum `amount - paid`.
+- **Billing (`App\Services\LandBilling`):** `missing()` / `missingCount()` list periods that have started without a bill; `generate()` / `generateFor()` create them (back periods included); `collect()` works like the building version (transaction, `lockForUpdate`, oldest first, never above the due, optional `upto` period); `deleteReceipt()`; `summary()`.
+- **Controllers:** `LandLeaseController` (CRUD, end, print, template in setting `land_terms_template`), `LandCollectionController` (collection page, generate, collect, bill edit / delete / print, receipts), `LandReportController` (dues, collections; `?export=print|csv`).
+- **Integrations:** `Property::syncOccupancy()` marks a property rented while an active rental or land lease exists (also used by `RentalController`); the property page has a "Land Leases" card and the quick action "Lease out land"; documents use the morph alias `land_lease`; the recycle bin has `land_leases` (restore re-syncs the property; its bills were removed on delete and are re-created from Land Rent Collection).
+- **Demo data:** `DemoDataSeeder::lands()` (4 lands for lease, 6 leases in every cycle, bills and receipts). On an existing database run `php artisan db:seed --class=DemoLandSeeder` (it skips when land leases exist).
 ## Form validation and "Please wait" buttons
 
 `assets/js/forms.js` runs on every layout (admin, login and website) through `partials/form-scripts.blade.php`, which also passes the translated messages.
@@ -185,7 +198,7 @@ Module key `buildings` (role permission matrix; by default Super Admin, Manager,
 
 ## Demo data
 
-`database/seeders/DemoDataSeeder.php` builds a complete, realistic data set: settings and website content, 9 staff, 48 properties (photos, video thumbnails and tours from `database/seeders/demo-media`, generated PDF documents), ~100 clients, requirements, ~185 inquiries over 12 months, leads with priorities, follow-ups, site visits, bookings with payments and commissions, rentals, 12 months of expenses, 3 buildings with units, tenants, leases, 4 months of bills and collections, and 18 website messages. Dates are spread over the past year and the audit log entries get the dates of their records. It refuses to run on a database that already has properties or clients: use `php artisan crm:demo-reset`, which takes a full backup first and stops if the backup fails. `DemoSeeder` is kept as an alias. Media licences: `database/seeders/demo-media/README.md`.
+`database/seeders/DemoDataSeeder.php` builds a complete, realistic data set: settings and website content, 9 staff, 48 properties (photos, video thumbnails and tours from `database/seeders/demo-media`, generated PDF documents), ~100 clients, requirements, ~185 inquiries over 12 months, leads with priorities, follow-ups, site visits, bookings with payments and commissions, rentals, 12 months of expenses, 3 buildings with units, tenants, leases, 4 months of bills and collections, 4 leased lands with 6 land leases (every billing cycle) and their bills and receipts, and 18 website messages. Dates are spread over the past year and the audit log entries get the dates of their records. It refuses to run on a database that already has properties or clients: use `php artisan crm:demo-reset`, which takes a full backup first and stops if the backup fails. `DemoSeeder` is kept as an alias. Media licences: `database/seeders/demo-media/README.md`.
 
 ## Common commands
 
@@ -256,3 +269,15 @@ Use **Export SQL** on the Backup page for a full `.sql` dump.
 - [ ] First restore test done and recorded
 - [ ] Staff accounts created and staff trained with USER_GUIDE.md
 - [ ] No paid services or subscriptions activated without Admin approval
+
+## Bangla user manual
+
+`docs/manual-bn/index.html` (open in a browser) and `docs/manual-bn/user-manual-bn.pdf` are the step-by-step Bangla manual for office staff, with screenshots in `docs/manual-bn/img/`. After a UI change, refresh them with headless Chrome (Node 18+, the CRM running on localhost with the demo data and the `admin` demo login):
+
+```
+cd tools/manual-bn
+node cdp.mjs screenshots.mjs        # all screenshots; add a prefix such as 64 to redo only those pages
+node cdp.mjs pdf.mjs                # rebuilds the PDF from index.html
+```
+
+The screenshot list (URLs, red numbered markers) is in `screenshots.mjs`; the marker numbers are explained under each picture in `index.html`, so keep the two in step.

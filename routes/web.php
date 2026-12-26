@@ -157,6 +157,24 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active'])->group(fu
         Route::get('building-reports/dues', [Admin\BuildingReportController::class, 'dues'])->name('building-reports.dues');
         Route::get('building-reports/collections', [Admin\BuildingReportController::class, 'collections'])->name('building-reports.collections');
     });
+    // Land Management: land leases (monthly / quarterly / half-yearly / yearly / N months / one time), rent collection, reports
+    Route::middleware('module:lands')->group(function () {
+        Route::get('land-leases/template', [Admin\LandLeaseController::class, 'template'])->name('land-leases.template');
+        Route::put('land-leases/template', [Admin\LandLeaseController::class, 'saveTemplate'])->name('land-leases.template.save');
+        Route::patch('land-leases/{land_lease}/end', [Admin\LandLeaseController::class, 'end'])->name('land-leases.end');
+        Route::get('land-leases/{land_lease}/print', [Admin\LandLeaseController::class, 'print'])->name('land-leases.print');
+        Route::resource('land-leases', Admin\LandLeaseController::class);
+        Route::get('land-rent', [Admin\LandCollectionController::class, 'index'])->name('land-rent.index');
+        Route::post('land-rent/generate', [Admin\LandCollectionController::class, 'generate'])->name('land-rent.generate');
+        Route::post('land-rent/collect', [Admin\LandCollectionController::class, 'collect'])->name('land-rent.collect');
+        Route::get('land-receipts/{receipt}', [Admin\LandCollectionController::class, 'receipt'])->name('land-receipts.show');
+        Route::delete('land-receipts/{receipt}', [Admin\LandCollectionController::class, 'destroyReceipt'])->name('land-receipts.destroy');
+        Route::put('land-bills/{bill}', [Admin\LandCollectionController::class, 'updateBill'])->name('land-bills.update');
+        Route::delete('land-bills/{bill}', [Admin\LandCollectionController::class, 'destroyBill'])->name('land-bills.destroy');
+        Route::get('land-bills/{bill}/print', [Admin\LandCollectionController::class, 'printBill'])->name('land-bills.print');
+        Route::get('land-reports/dues', [Admin\LandReportController::class, 'dues'])->name('land-reports.dues');
+        Route::get('land-reports/collections', [Admin\LandReportController::class, 'collections'])->name('land-reports.collections');
+    });
     // Titled documents of tenants, agreements, buildings and properties: DocumentController checks access per owner
     Route::post('documents', [Admin\DocumentController::class, 'store'])->name('documents.store');
     Route::get('documents/{document}', [Admin\DocumentController::class, 'download'])->name('documents.download');

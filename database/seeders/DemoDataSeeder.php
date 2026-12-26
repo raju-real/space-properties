@@ -12,6 +12,7 @@ use App\Models\Document;
 use App\Models\Expense;
 use App\Models\FollowUp;
 use App\Models\Inquiry;
+use App\Models\LandLease;
 use App\Models\Lead;
 use App\Models\Lease;
 use App\Models\MaintenanceRecord;
@@ -24,6 +25,7 @@ use App\Models\SiteVisit;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\BuildingBilling;
+use App\Services\LandBilling;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -44,27 +46,27 @@ use Illuminate\Support\Str;
  */
 class DemoDataSeeder extends Seeder
 {
-    private const MEDIA = 'database/seeders/demo-media';
+    protected const MEDIA = 'database/seeders/demo-media';
 
-    private User $admin;
-    private Collection $staff;
-    private Collection $sales;
-    private Collection $properties;
-    private Collection $clients;
-    private array $pools = [];
-    private int $mobileSeq = 0;
+    protected User $admin;
+    protected Collection $staff;
+    protected Collection $sales;
+    protected Collection $properties;
+    protected Collection $clients;
+    protected array $pools = [];
+    protected int $mobileSeq = 0;
 
-    private array $areas = [
+    protected array $areas = [
         ['Gulshan 2', 'Dhaka'], ['Banani', 'Dhaka'], ['Baridhara', 'Dhaka'], ['Dhanmondi', 'Dhaka'], ['Lalmatia', 'Dhaka'],
         ['Uttara Sector 4', 'Dhaka'], ['Uttara Sector 7', 'Dhaka'], ['Uttara Sector 13', 'Dhaka'], ['Bashundhara R/A', 'Dhaka'],
         ['Mirpur DOHS', 'Dhaka'], ['Mohammadpur', 'Dhaka'], ['Niketan', 'Dhaka'], ['Aftabnagar', 'Dhaka'], ['Purbachal', 'Dhaka'],
         ['Tejgaon', 'Dhaka'], ['Motijheel', 'Dhaka'], ['Savar', 'Dhaka'], ['Gazipur Sadar', 'Gazipur'], ['Narayanganj Sadar', 'Narayanganj'],
     ];
 
-    private array $firstNames = ['Arif', 'Sumaiya', 'Rafiqul', 'Nasrin', 'Mahmudul', 'Tahmina', 'Imran', 'Sabrina', 'Fahim', 'Lutfun', 'Shahidul', 'Ayesha',
+    protected array $firstNames = ['Arif', 'Sumaiya', 'Rafiqul', 'Nasrin', 'Mahmudul', 'Tahmina', 'Imran', 'Sabrina', 'Fahim', 'Lutfun', 'Shahidul', 'Ayesha',
         'Mehedi', 'Jannatul', 'Sohel', 'Moushumi', 'Zahid', 'Rumana', 'Belal', 'Taslima', 'Nazmul', 'Shapla', 'Ashraful', 'Dilruba', 'Tanzim', 'Farzana',
         'Rezaul', 'Nusrat', 'Kamrul', 'Sharmin', 'Habib', 'Afroza', 'Saiful', 'Marium', 'Jubayer', 'Rokshana', 'Ehsan', 'Sadia', 'Monir', 'Laila'];
-    private array $lastNames = ['Chowdhury', 'Islam', 'Alam', 'Sultana', 'Hasan', 'Rahman', 'Kabir', 'Haque', 'Reza', 'Nahar', 'Ahmed', 'Siddiqa',
+    protected array $lastNames = ['Chowdhury', 'Islam', 'Alam', 'Sultana', 'Hasan', 'Rahman', 'Kabir', 'Haque', 'Reza', 'Nahar', 'Ahmed', 'Siddiqa',
         'Hossain', 'Ferdous', 'Rana', 'Akter', 'Begum', 'Huda', 'Khatun', 'Yasmin', 'Talukder', 'Mollah', 'Sarker', 'Bhuiyan', 'Mia', 'Uddin'];
 
     public function run(): void
@@ -92,6 +94,7 @@ class DemoDataSeeder extends Seeder
         $this->rentals();
         $this->expenses();
         $this->buildings();
+        $this->lands();
         $this->messages();
         $this->websiteOrder();
         $this->backdateActivity();
@@ -105,7 +108,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ settings & website content
-    private function settings(): void
+    protected function settings(): void
     {
         $values = [
             'company_name' => 'Space Property Management',
@@ -133,7 +136,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ staff
-    private function staff(): void
+    protected function staff(): void
     {
         $rows = [
             ['Rahim Uddin', 'manager', 'manager', 'Operations Manager', 40],
@@ -155,7 +158,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ properties with photos, videos and documents
-    private function properties(): void
+    protected function properties(): void
     {
         // [type, purpose, title, area index, extra]  extra: video thumbnail / tour video / sizes
         $defs = [
@@ -252,7 +255,7 @@ class DemoDataSeeder extends Seeder
         auth()->setUser($this->admin);
     }
 
-    private function description(string $type, string $purpose, string $title, string $area, array $x): string
+    protected function description(string $type, string $purpose, string $title, string $area, array $x): string
     {
         $intro = [
             'house' => "A beautiful, well-built home in a quiet residential part of <strong>$area</strong>. Bright rooms, cross ventilation and a generous outdoor space make it ideal for a family that wants space and privacy.",
@@ -275,7 +278,7 @@ class DemoDataSeeder extends Seeder
         return "<p>$intro</p><h4>Highlights</h4>$list<p>Schools, hospitals, shopping and main roads are all within a few minutes. " . e($title) . " is one of our most popular listings in $area.</p>$deal";
     }
 
-    private function media(Property $p, string $type, array $x): void
+    protected function media(Property $p, string $type, array $x): void
     {
         $dir = 'properties/' . $p->id;
         // thumbnail: a video tour or a photo
@@ -309,7 +312,7 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function propertyDocuments(Property $p, string $type, User $by): void
+    protected function propertyDocuments(Property $p, string $type, User $by): void
     {
         $titles = match ($type) {
             'land' => ['Deed (Dolil)', 'Khatian', 'Mutation (Namjari)', 'Land development tax receipt'],
@@ -328,7 +331,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ clients and requirements
-    private function clients(): void
+    protected function clients(): void
     {
         $types = ['buyer', 'buyer', 'buyer', 'buyer', 'buyer', 'seller', 'seller', 'tenant', 'tenant', 'tenant', 'landlord'];
         $sources = array_keys(config('crm.sources'));
@@ -362,7 +365,7 @@ class DemoDataSeeder extends Seeder
         auth()->setUser($this->admin);
     }
 
-    private function requirements(): void
+    protected function requirements(): void
     {
         $texts = [
             'buy' => [
@@ -407,7 +410,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ inquiries, leads, follow-ups, site visits
-    private function pipeline(): void
+    protected function pipeline(): void
     {
         $stages = ['new', 'new', 'contacted', 'contacted', 'interested', 'interested', 'follow_up', 'follow_up', 'site_visit', 'negotiation', 'lost'];
         $priorities = array_keys(config('crm.lead_priorities'));
@@ -474,7 +477,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ bookings, payments, commissions
-    private function bookings(): void
+    protected function bookings(): void
     {
         $forSale = $this->properties->where('purpose', 'sale')->where('is_active', true)->where('thumbnail_type', 'image')->shuffle()->take(14)->values();
         $buyers = $this->clients->where('type', 'buyer')->shuffle()->values();
@@ -516,7 +519,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ rentals of listed properties
-    private function rentals(): void
+    protected function rentals(): void
     {
         $farhana = $this->staffBy('farhana');
         auth()->setUser($farhana);
@@ -548,7 +551,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ office expenses (12 months)
-    private function expenses(): void
+    protected function expenses(): void
     {
         $jamal = $this->staffBy('jamal');
         auth()->setUser($jamal);
@@ -575,7 +578,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ Building Management
-    private function buildings(): void
+    protected function buildings(): void
     {
         $farhana = $this->staffBy('farhana');
         auth()->setUser($farhana);
@@ -673,8 +676,99 @@ class DemoDataSeeder extends Seeder
         auth()->setUser($this->admin);
     }
 
+    // ------------------------------------------------------------------ Land Management: lands leased out, billed by cycle
+    protected function lands(): void
+    {
+        $shafiq = User::where('username', 'shafiq')->first() ?? $this->admin;
+        $jamal = User::where('username', 'jamal')->first() ?? $shafiq;
+        auth()->setUser($shafiq);
+        $billing = app(LandBilling::class);
+        $methods = ['cash', 'bank', 'bkash', 'cheque'];
+
+        // [title, area index, size, unit, rent asked, owner, [leases]]
+        // lease: [lessee, type, portion, area, use, cycle, months, rent, deposit, started months ago, years, increment %, every years, unpaid bills left, ended?]
+        $defs = [
+            ['2 Bigha Farm Land for Lease', 17, 2, 'bigha', 180000, 'Abdul Jalil Mia', [
+                ['Rahim Agro Farm', 'tenant', 'Whole land', '2 Bigha', 'agriculture', 'yearly', null, 180000, 50000, 26, 5, 5, 2, 1, false],
+            ]],
+            ['Highway-side 30 Decimal Land', 16, 30, 'decimal', 45000, 'Monowara Begum', [
+                ['Savar Auto Garage', 'tenant', 'North side', '15 Decimal', 'parking', 'quarterly', null, 45000, 30000, 14, 3, 10, 1, 1, false],
+                ['Green Leaf Nursery', 'tenant', 'South side', '15 Decimal', 'agriculture', 'monthly', null, 12000, 24000, 8, 2, 0, 0, 2, false],
+                ['City Billboard Ltd.', 'tenant', 'Road-side corner', '1 Decimal', 'advertising', 'yearly', null, 60000, 0, 30, 2, 0, 0, 0, true],
+            ]],
+            ['Commercial Plot on the Main Road for Rent', 16, 8, 'katha', 240000, 'Kazi Nurul Islam', [
+                ['Bismillah Traders', 'tenant', 'Whole plot', '8 Katha', 'shops', 'half_yearly', null, 240000, 100000, 20, 5, 8, 2, 1, false],
+            ]],
+            ['Riverside Land for Warehouse', 18, 25, 'decimal', 30000, 'Haji Mokbul Hossain', [
+                ['Meghna Logistics', 'tenant', 'Whole land', '25 Decimal', 'warehouse', 'custom', 2, 30000, 60000, 11, 3, 0, 0, 1, false],
+            ]],
+        ];
+
+        foreach ($defs as $i => [$title, $areaIdx, $size, $unit, $price, $owner, $leases]) {
+            [$area, $city] = $this->areas[$areaIdx];
+            $p = Property::create([
+                'title' => $title, 'type' => 'land', 'purpose' => 'rent', 'location' => $area, 'city' => $city,
+                'address' => 'Mouza ' . ['Bhakurta', 'Hemayetpur', 'Ashulia', 'Kanchpur'][$i] . ', Dag ' . (120 + $i * 37) . ', ' . $area,
+                'size' => $size, 'size_unit' => $unit, 'price' => $price, 'price_negotiable' => true,
+                'owner_name' => $owner, 'owner_mobile' => $this->mobile('018'), 'road_width' => mt_rand(16, 40) . ' ft', 'facing' => 'south',
+                'description' => '<p>' . e($title) . ' in ' . e($area) . ', ready to lease. Rent is paid by the agreed cycle (monthly, quarterly, half-yearly or yearly). Mutation and land tax papers are up to date.</p>',
+                'commission_type' => 'fixed', 'commission_value' => round($price / 2), 'status' => 'available', 'is_active' => true, 'is_featured' => false,
+                'assigned_to' => $shafiq->id, 'created_by' => $shafiq->id,
+            ]);
+            $this->stamp($p, now()->subMonths(32 - $i)->setTime(11, 0));
+            $this->media($p, 'land', []);
+            $this->propertyDocuments($p, 'land', $shafiq);
+
+            foreach ($leases as $j => [$lessee, $ctype, $portion, $landArea, $use, $cycle, $months, $rent, $deposit, $ago, $years, $inc, $incYears, $leaveUnpaid, $ended]) {
+                $mobile = $this->mobile('017');
+                $client = Client::create([
+                    'name' => $lessee, 'mobile' => $mobile, 'whatsapp' => $mobile, 'type' => $ctype, 'preferred_location' => $area, 'preferred_property_type' => 'land',
+                    'address' => $area . ', ' . $city, 'source' => 'referral', 'registered_at' => now()->subMonths($ago)->subDays(12),
+                    'notes' => 'Land lessee (' . $portion . ').', 'assigned_to' => $shafiq->id, 'created_by' => $shafiq->id,
+                ]);
+                $this->stamp($client, now()->subMonths($ago)->subDays(12));
+                $start = now()->subMonths($ago)->startOfMonth();
+                $lease = LandLease::create([
+                    'property_id' => $p->id, 'client_id' => $client->id, 'portion' => $portion, 'land_area' => $landArea, 'land_use' => $use,
+                    'start_date' => $start, 'end_date' => $start->copy()->addYears($years)->subDay(), 'billing_cycle' => $cycle, 'cycle_months' => $months,
+                    'rent_amount' => $rent, 'increment_percent' => $inc, 'increment_years' => $incYears, 'security_deposit' => $deposit, 'advance_amount' => 0,
+                    'due_days' => $cycle === 'monthly' ? 10 : 15, 'notice_months' => 3, 'status' => 'active', 'assigned_to' => $shafiq->id, 'created_by' => $shafiq->id,
+                    'terms' => '<p>The Lessee will use the land only for the agreed purpose and will not build any permanent structure without written permission. Rent is paid by the agreed billing cycle within the due days.</p>',
+                ]);
+                $this->stamp($lease, $start->copy()->subDays(5));
+                if ($j === 0) $this->document('land_lease', $lease, 'Signed land lease deed', ['Lessee: ' . $lessee, 'Land: ' . $title . ' (' . $portion . ')', 'From ' . $start->format('d M Y')], $shafiq);
+
+                // an old lease that ended: billed until it ended, all paid
+                $endedOn = $ended ? now()->subMonths(6)->startOfMonth()->subDay() : null;
+                if ($ended) $lease->update(['status' => 'ended', 'ended_on' => $endedOn, 'end_note' => 'Billboard removed; deposit adjusted with the last rent.']);
+
+                $billing->generateFor($lease->fresh(), $shafiq);
+                $bills = $lease->bills()->get()->sortBy('period_start')->values();
+                $payable = $bills->slice(0, max(0, $bills->count() - $leaveUnpaid));
+                foreach ($payable as $k => $bill) {
+                    $paidAt = $bill->due_date->copy()->addDays(mt_rand(-8, 5))->min(now());
+                    $by = $k % 3 === 2 ? $jamal : $shafiq;
+                    // a few periods were paid in two parts
+                    if ($k % 4 === 1 && $bill->due() > 20000) {
+                        $half = round($bill->due() / 2, -2);
+                        $billing->collect($lease, $half, ['paid_at' => $paidAt->toDateString(), 'method' => 'cash', 'note' => 'First part'], $by, $bill->period_start->toDateString());
+                        $paidAt = $paidAt->copy()->addDays(12)->min(now());
+                    }
+                    $billing->collect($lease, $bill->fresh()->due(), ['paid_at' => $paidAt->toDateString(), 'method' => $methods[($i + $k) % 4],
+                        'reference' => in_array($methods[($i + $k) % 4], ['bank', 'cheque', 'bkash']) ? strtoupper(Str::random(8)) : null, 'note' => null], $by, $bill->period_start->toDateString());
+                }
+                // one lessee paid part of the latest bill
+                if ($leaveUnpaid === 1 && $cycle === 'half_yearly' && ($last = $bills->last())) {
+                    $billing->collect($lease, round($last->fresh()->due() * 0.4, -3), ['paid_at' => now()->subDays(3)->toDateString(), 'method' => 'bank', 'reference' => 'TRX' . mt_rand(100000, 999999), 'note' => 'Part payment'], $jamal, $last->period_start->toDateString());
+                }
+            }
+            $p->syncOccupancy();
+        }
+        auth()->setUser($this->admin);
+    }
+
     // ------------------------------------------------------------------ website Contact Us messages
-    private function messages(): void
+    protected function messages(): void
     {
         $rows = [
             ['buy', 'Looking for a 3 bed flat in Dhanmondi', 'Hello, we are a family of four looking for a ready 3 bed flat in Dhanmondi or Lalmatia. Our budget is around 1.8 crore. Please call me in the evening.'],
@@ -733,7 +827,7 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ website order + featured list
-    private function websiteOrder(): void
+    protected function websiteOrder(): void
     {
         $published = Property::published()->orderByDesc('created_at')->get();
         $featured = $published->filter(fn ($p) => $p->thumbnail_type === 'video')
@@ -748,9 +842,9 @@ class DemoDataSeeder extends Seeder
     }
 
     /** The audit trail entries created while seeding get the same date as the record they describe */
-    private function backdateActivity(): void
+    protected function backdateActivity(): void
     {
-        $models = ['Property', 'Client', 'Requirement', 'Inquiry', 'Lead', 'Booking', 'Rental', 'Expense', 'Building', 'Tenant', 'Lease', 'ContactMessage'];
+        $models = ['Property', 'Client', 'Requirement', 'Inquiry', 'Lead', 'Booking', 'Rental', 'Expense', 'Building', 'Tenant', 'Lease', 'LandLease', 'ContactMessage'];
         foreach ($models as $base) {
             $table = (new ('App\\Models\\' . $base))->getTable();
             DB::statement("UPDATE activity_logs a JOIN `$table` t ON t.id = a.subject_id SET a.created_at = t.created_at WHERE a.subject_type = ?", [$base]);
@@ -763,12 +857,12 @@ class DemoDataSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ helpers
-    private function staffBy(string $username): User
+    protected function staffBy(string $username): User
     {
         return $this->staff->firstWhere('username', $username);
     }
 
-    private function mobile(?string $prefix = null): string
+    protected function mobile(?string $prefix = null): string
     {
         $prefix ??= ['013', '014', '015', '016', '017', '018', '019'][mt_rand(0, 6)];
 
@@ -776,13 +870,13 @@ class DemoDataSeeder extends Seeder
     }
 
     /** Set created_at / updated_at without touching anything else */
-    private function stamp($model, $date): void
+    protected function stamp($model, $date): void
     {
         DB::table($model->getTable())->where('id', $model->id)->update(['created_at' => $date, 'updated_at' => $date]);
     }
 
     /** Copy a demo file to the public uploads disk; returns the stored path */
-    private function copy(string $from, string $to): string
+    protected function copy(string $from, string $to): string
     {
         $src = base_path(self::MEDIA . '/' . $from);
         if (! is_file($src)) throw new \RuntimeException("Demo media missing: $src");
@@ -792,7 +886,7 @@ class DemoDataSeeder extends Seeder
     }
 
     /** Round-robin through the demo photos of one folder so neighbouring properties look different */
-    private function next(string $set): string
+    protected function next(string $set): string
     {
         if (empty($this->pools[$set])) {
             $files = array_map(fn ($f) => pathinfo($f, PATHINFO_FILENAME), glob(base_path(self::MEDIA . "/images/$set/*.jpg")));
@@ -805,13 +899,13 @@ class DemoDataSeeder extends Seeder
         return array_shift($this->pools[$set]);
     }
 
-    private function folderOf(string $img): string
+    protected function folderOf(string $img): string
     {
         return Str::before($img, '-');
     }
 
     /** A small generated PDF stored on the private disk, like an uploaded scan */
-    private function document(string $alias, $owner, string $title, array $lines, User $by): void
+    protected function document(string $alias, $owner, string $title, array $lines, User $by): void
     {
         $path = "documents/$alias/{$owner->id}/" . Str::random(24) . '.pdf';
         $pdf = $this->pdf($title, array_merge($lines, ['', 'DEMO DOCUMENT - generated sample, not a real record.', 'Space Property Management']));
@@ -820,7 +914,7 @@ class DemoDataSeeder extends Seeder
             'original_name' => Str::slug($title) . '.pdf', 'mime' => 'application/pdf', 'size' => strlen($pdf), 'uploaded_by' => $by->id]);
     }
 
-    private function pdf(string $title, array $lines): string
+    protected function pdf(string $title, array $lines): string
     {
         $esc = fn ($s) => str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], preg_replace('/[^\x20-\x7E]/', '', $s));
         $stream = "BT /F1 20 Tf 60 770 Td (" . $esc($title) . ") Tj ET\n0.79 0.64 0.15 RG 2 w 60 755 m 535 755 l S\nBT /F1 12 Tf 60 725 Td 20 TL\n";

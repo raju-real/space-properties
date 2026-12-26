@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/select2/select2-bootstrap-5-theme.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=22">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=23">
     @stack('styles')
 </head>
 <body class="{{ optional(auth()->user())->sidebar_collapsed ? 'sidebar-collapsed' : '' }}">
@@ -40,6 +40,11 @@
             ['route' => 'admin.website-order.index', 'label' => __('Website Order'), 'icon' => 'bi-sort-numeric-down', 'module' => 'properties', 'match' => 'admin.website-order.*', 'if' => $u->seesAllRecords()],
             ['route' => 'admin.options.index', 'params' => ['list' => 'property_types'], 'label' => __('Property Types'), 'icon' => 'bi-tags', 'module' => 'settings', 'match' => 'admin.options.*', 'query' => ['list' => ['property_types']]],
             ['route' => 'admin.options.index', 'params' => ['list' => 'property_purposes'], 'label' => __('Purposes'), 'icon' => 'bi-signpost-split', 'module' => 'settings', 'match' => 'admin.options.*', 'query' => ['list' => ['property_purposes']]],
+            // Land Management: land leases, rent by billing cycle, collection and reports
+            ['route' => 'admin.land-leases.index', 'label' => __('Land Leases'), 'icon' => 'bi-map', 'module' => 'lands', 'match' => 'admin.land-leases.*', 'section' => __('Land Management')],
+            ['route' => 'admin.land-rent.index', 'label' => __('Land Rent Collection'), 'icon' => 'bi-cash-coin', 'module' => 'lands', 'match' => ['admin.land-rent.*', 'admin.land-bills.*', 'admin.land-receipts.*']],
+            ['route' => 'admin.land-reports.dues', 'label' => __('Land Due Report'), 'icon' => 'bi-exclamation-diamond', 'module' => 'lands', 'match' => 'admin.land-reports.dues'],
+            ['route' => 'admin.land-reports.collections', 'label' => __('Land Collection Report'), 'icon' => 'bi-journal-check', 'module' => 'lands', 'match' => 'admin.land-reports.collections'],
         ]],
         ['label' => __('Clients & Requirements'), 'icon' => 'bi-people', 'children' => [
             ['route' => 'admin.requirements.index', 'label' => __('Client Requirements'), 'icon' => 'bi-whatsapp', 'module' => 'requirements', 'match' => ['admin.requirements.index', 'admin.requirements.show', 'admin.requirements.edit']],
@@ -165,6 +170,7 @@
                     <div class="collapse submenu {{ $item['active'] ? 'show' : '' }}" id="navg{{ $gi }}" data-bs-parent=".side-nav">
                         <div class="flyout-title">{{ $item['label'] }}</div>
                         @foreach($item['children'] as $c)
+                            @if(! empty($c['section']))<div class="submenu-section">{{ $c['section'] }}</div>@endif
                             <a href="{{ route($c['route'], $c['params'] ?? []) }}{{ $c['hash'] ?? '' }}" class="nav-link {{ $c['active'] ? 'active' : '' }}">
                                 <i class="bi {{ $c['icon'] }}"></i><span>{{ $c['label'] }}</span>
                                 @if(! empty($c['badge']))<span class="badge bg-danger rounded-pill">{{ $c['badge'] }}</span>@endif
